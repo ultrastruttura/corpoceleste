@@ -5,7 +5,7 @@ import SiteAnnounce from "../components/SiteAnnounce.astro";
 import { asset } from "../lib/paths";
 import { absoluteUrl, organizationJsonLd, websiteJsonLd } from "../lib/seo";
 import { scriptJson } from "../lib/script-json";
-import { llmsFullTxtUrl, llmsTxtUrl } from "../lib/llms";
+import { llmsFullTxtUrl, llmsTxtUrl, mdAlternateForInnerPath } from "../lib/llms";
 import { products, artistName, productImageAlt } from "../data/products";
 import { localizedSetting, siteSettings } from "../data/settings";
 import { commerce } from "../data/commerce";
@@ -111,6 +111,7 @@ const jsonLdBlocks = [
 const llmsLocale = locale === "en" || locale === "de" ? locale : "it";
 const llmsHref = llmsTxtUrl(llmsLocale);
 const llmsFullHref = llmsFullTxtUrl(llmsLocale);
+const mdHref = mdAlternateForInnerPath(locale, rest);
 const umamiId = noAnalytics ? "" : siteSettings.umamiWebsiteId;
 ---
 
@@ -186,6 +187,7 @@ const umamiId = noAnalytics ? "" : siteSettings.umamiWebsiteId;
     <link rel="alternate" href={llmsTxtUrl("it")} type="text/plain" title="llms.txt (it)" hreflang="it" />
     <link rel="alternate" href={llmsTxtUrl("en")} type="text/plain" title="llms.txt (en)" hreflang="en" />
     <link rel="alternate" href={llmsTxtUrl("de")} type="text/plain" title="llms.txt (de)" hreflang="de" />
+    {mdHref && <link rel="alternate" href={mdHref} type="text/markdown" title="Markdown" />}
     {
       jsonLdBlocks.map((block) => (
         <script type="application/ld+json" set:html={scriptJson(block)} />
