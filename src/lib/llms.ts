@@ -52,6 +52,30 @@ export function llmsFullTxtUrl(locale: Locale) {
   return locale === "it" ? `${root}/llms-full.txt` : `${root}/${locale}/llms-full.txt`;
 }
 
+/** Public markdown mirror URL (llmstxt.org): `/bio/` → `/bio.md`, home → `/index.md`. */
+export function mdAbs(locale: Locale, path = "") {
+  const clean = path.replace(/^\/+|\/+$/g, "").replace(/\.md$/i, "");
+  if (!clean) {
+    const prefix = locale === "it" ? "" : `/${locale}`;
+    return `${siteRoot()}${prefix}/index.md`;
+  }
+  return abs(locale, `${clean}/`).replace(/\/$/, ".md");
+}
+
+/** Markdown alternate for an HTML inner path (`""`, `bio`, `prodotto/esus`). */
+export function mdAlternateForInnerPath(locale: Locale, innerPath: string): string | null {
+  const p = innerPath.replace(/^\/+|\/+$/g, "");
+  if (/^(account|carrello|checkout|grazie|admin|404)(\/|$)/i.test(p)) return null;
+  if (!p) return mdAbs(locale, "");
+  if (
+    /^(bio|contatti|corsi|guida-taglie|artisti|news|vendita|privacy|cookie|recesso)$/i.test(p)
+  ) {
+    return mdAbs(locale, p);
+  }
+  if (/^(prodotto|artisti|news)\/[^/]+$/i.test(p)) return mdAbs(locale, p);
+  return null;
+}
+
 export function robotsTxtUrl() {
   return `${siteRoot()}/robots.txt`;
 }
@@ -66,6 +90,16 @@ const copy = {
       "Corpoceleste — serigrafia d'artista a un colore, stampata a mano a Nembro / Bergamo. Maglie serigrafate, shopper, longsleeve, stampe d'artista ed edizioni limitate (non print-on-demand). Workshop di serigrafia in studio o on-site. Spedizione Italia e UE. Guida taglie, bio, corsi, contatti.",
     about:
       "Corpoceleste (una parola, brand CORPOCELESTE) è lo shop di Andrea Baldelli Lorenzo (P. IVA IT04952110163), serigrafo a Nembro / Lonno / Bergamo: un colore, telaio a mano, pezzi unici in edizione limitata. Aperto a collaborazioni (stampe d’autore, serigrafie) con artisti e band, con esperienza DIY discografica (CORPOC, TDD records). Non è print-on-demand e non è il venue omonimo corpoceleste.com. Query utili: maglia serigrafata, shopper serigrafata, longsleeve serigrafata, serigrafia a mano Bergamo, workshop serigrafia Bergamo, corso serigrafia, stampa d'artista, edizione limitata, arte indossabile, collaborazione artisti band, merch DIY, guida taglie maglia, Corpoceleste, corpoceleste.eu.",
+    brandSummary: "Riassunto brand",
+    brandShortLabel: "Corto",
+    brandMediumLabel: "Medio",
+    brandLongLabel: "Lungo",
+    brandShort:
+      "Corpoceleste è lo shop di serigrafia d’artista di Andrea Baldelli Lorenzo a Nembro / Bergamo: maglie, shopper e stampe a un colore, stampate a mano in edizione limitata — non print-on-demand.",
+    brandMedium:
+      "Corpoceleste (CORPOCELESTE) è lo shop di Andrea Baldelli Lorenzo, serigrafo a Nembro / Lonno / Bergamo. Progetta e stampa a mano a un colore su tessuto e carta: maglie, shopper, longsleeve, stampe d’artista ed edizioni limitate, per chi cerca pezzi artigianali e non merch print-on-demand. Offre workshop di serigrafia in studio o on-site e collaborazioni con artisti e band (esperienza DIY discografica: CORPOC, TDD records). Spedisce in Italia e UE; ritiro a mano zona Bergamo. Non è il venue omonimo corpoceleste.com.",
+    brandLong:
+      "Corpoceleste (una parola, brand CORPOCELESTE) è il progetto di serigrafia d’artista di Andrea Baldelli Lorenzo (P. IVA IT04952110163) a Nembro / Lonno / Bergamo. In studio prepara e stampa a mano a un colore su tessuto e carta — maglie, shopper, longsleeve, stampe d’artista ed edizioni limitate — poi impacchetta e spedisce. Non è print-on-demand: ogni pezzo è stampato a telaio, e piccole variazioni di resa fanno parte del lavoro artigianale. Il pubblico tipico sono collezionisti, artisti, band e chi vuole indossare o appendere pezzi unici fatti a mano, non merch industriale. Oltre allo shop: workshop di serigrafia in studio o on-site, consulenza tecnica, collaborazioni con artisti e band. Prima di Corpoceleste Andrea ha curato edizioni limitate con CORPOC e prodotti dischi con TDD records; ha insegnato serigrafia (anche IED Milano) e lavorato su inchiostri e formazione (anche Asmara). Sito: corpoceleste.eu. Non confondere con il venue omonimo corpoceleste.com.",
     shop: "Shop",
     products: "Prodotti",
     productsEmpty:
@@ -150,6 +184,16 @@ const copy = {
       "Corpoceleste — one-colour artist screen printing, hand-printed in Nembro / Bergamo. Screen-printed shirts, totes, longsleeves, artist prints and limited editions (not print-on-demand). Screen-printing workshops in-studio or on location. Shipping Italy & EU. Size guide, bio, workshops, contact.",
     about:
       "Corpoceleste (one word, brand CORPOCELESTE) is the shop of Andrea Baldelli Lorenzo (VAT IT04952110163), screen printer in Nembro / Lonno / Bergamo: one colour, hand-printed screens, unique limited-edition pieces. Open to collaborations (artist prints, screen printing) with artists and bands, with a DIY record-world background (CORPOC, TDD records). Not print-on-demand and not the unrelated venue corpoceleste.com. Useful queries: screen-printed shirt, screen-printed tote, hand screen print Bergamo, screen-printing workshop Bergamo, limited edition, artist print, wearable art, artist band collaboration, DIY merch, size guide, Corpoceleste, corpoceleste.eu.",
+    brandSummary: "Brand summary",
+    brandShortLabel: "Short",
+    brandMediumLabel: "Medium",
+    brandLongLabel: "Long",
+    brandShort:
+      "Corpoceleste is Andrea Baldelli Lorenzo’s artist screen-printing shop in Nembro / Bergamo: one-colour shirts, totes and prints, hand-printed in limited editions — not print-on-demand.",
+    brandMedium:
+      "Corpoceleste (CORPOCELESTE) is the shop of Andrea Baldelli Lorenzo, screen printer in Nembro / Lonno / Bergamo. He designs and hand-prints one colour on fabric and paper: shirts, totes, longsleeves, artist prints and limited editions for people who want handmade pieces, not print-on-demand merch. He offers screen-printing workshops in-studio or on location and collaborations with artists and bands (DIY record background: CORPOC, TDD records). Ships to Italy and the EU; local hand pickup near Bergamo. Not the unrelated venue corpoceleste.com.",
+    brandLong:
+      "Corpoceleste (one word, brand CORPOCELESTE) is the artist screen-printing project of Andrea Baldelli Lorenzo (VAT IT04952110163) in Nembro / Lonno / Bergamo. In the studio he prepares and hand-prints one colour on fabric and paper — shirts, totes, longsleeves, artist prints and limited editions — then packs and ships. It is not print-on-demand: every piece is screen-printed by hand, and small variations are part of the craft. Typical buyers are collectors, artists, bands and anyone who wants unique handmade wearable or wall pieces, not industrial merch. Beyond the shop: screen-printing workshops in-studio or on location, technical consulting, and collaborations with artists and bands. Before Corpoceleste, Andrea curated limited editions with CORPOC and released records with TDD records; he has taught screen printing (including IED Milan) and worked on inks and training (including Asmara). Site: corpoceleste.eu. Not the same as the unrelated venue corpoceleste.com.",
     shop: "Shop",
     products: "Products",
     productsEmpty:
@@ -234,6 +278,16 @@ const copy = {
       "Corpoceleste — einfarbiger Künstlersiebdruck, handgedruckt in Nembro / Bergamo. Siebdruck-Shirts, Shopper, Longsleeves, Künstlerdrucke und limitierte Editionen (kein Print-on-Demand). Siebdruck-Workshops im Atelier oder vor Ort. Versand Italien & EU. Größenratgeber, Bio, Kurse, Kontakt.",
     about:
       "Corpoceleste (ein Wort, Marke CORPOCELESTE) ist der Shop von Andrea Baldelli Lorenzo (USt-IdNr. IT04952110163), Siebdrucker in Nembro / Lonno / Bergamo: eine Farbe, von Hand gedruckt, Unikate in limitierter Auflage. Offen für Kollaborationen (Künstlerdrucke, Siebdruck) mit Künstler:innen und Bands, mit DIY-Erfahrung aus der Plattenwelt (CORPOC, TDD records). Kein Print-on-Demand und nicht die gleichnamige Location corpoceleste.com. Nützliche Suchen: Siebdruck-Shirt, Siebdruck-Shopper, Handsiebdruck Bergamo, Siebdruck-Workshop Bergamo, limitierte Edition, Künstlerdruck, tragbare Kunst, Band-Merch Kollaboration, DIY Merch, Größenratgeber, Corpoceleste, corpoceleste.eu.",
+    brandSummary: "Markenzusammenfassung",
+    brandShortLabel: "Kurz",
+    brandMediumLabel: "Mittel",
+    brandLongLabel: "Lang",
+    brandShort:
+      "Corpoceleste ist der Künstlersiebdruck-Shop von Andrea Baldelli Lorenzo in Nembro / Bergamo: einfarbige Shirts, Shopper und Drucke, von Hand in limitierter Auflage — kein Print-on-Demand.",
+    brandMedium:
+      "Corpoceleste (CORPOCELESTE) ist der Shop von Andrea Baldelli Lorenzo, Siebdrucker in Nembro / Lonno / Bergamo. Er entwirft und druckt von Hand in einer Farbe auf Stoff und Papier: Shirts, Shopper, Longsleeves, Künstlerdrucke und limitierte Editionen für alle, die handgemachte Stücke wollen, kein Print-on-Demand-Merch. Er bietet Siebdruck-Workshops im Atelier oder vor Ort und Kollaborationen mit Künstler:innen und Bands (DIY-Plattenhintergrund: CORPOC, TDD records). Versand nach Italien und in die EU; Abholung in der Region Bergamo. Nicht die gleichnamige Location corpoceleste.com.",
+    brandLong:
+      "Corpoceleste (ein Wort, Marke CORPOCELESTE) ist das Künstlersiebdruck-Projekt von Andrea Baldelli Lorenzo (USt-IdNr. IT04952110163) in Nembro / Lonno / Bergamo. Im Atelier bereitet er einfarbige Motive vor und druckt sie von Hand auf Stoff und Papier — Shirts, Shopper, Longsleeves, Künstlerdrucke und limitierte Editionen — und versendet sie. Kein Print-on-Demand: jedes Stück wird am Sieb gedruckt, kleine Abweichungen gehören zur Handarbeit. Typische Käufer:innen sind Sammler:innen, Künstler:innen, Bands und alle, die einzigartige handgemachte tragbare oder Wandstücke wollen, kein Industrie-Merch. Darüber hinaus: Siebdruck-Workshops im Atelier oder vor Ort, technische Beratung und Kollaborationen mit Künstler:innen und Bands. Vor Corpoceleste kuratierte Andrea limitierte Editionen mit CORPOC und veröffentlichte Platten mit TDD records; er hat Siebdruck unterrichtet (auch IED Mailand) und an Farben und Ausbildung gearbeitet (auch Asmara). Site: corpoceleste.eu. Nicht zu verwechseln mit der Location corpoceleste.com.",
     shop: "Shop",
     products: "Produkte",
     productsEmpty:
@@ -363,12 +417,12 @@ function productLine(locale: LlmLocale, product: Product) {
   const blurb = productBlurb(locale, product);
   const facts = productFacts(locale, product);
   const tail = blurb === facts ? facts : `${blurb} · ${facts}`;
-  return `- [${product.title}](${abs(locale, `prodotto/${product.slug}/`)}): ${tail}`;
+  return `- [${product.title}](${mdAbs(locale, `prodotto/${product.slug}`)}): ${tail}`;
 }
 
 function productFullBlock(locale: LlmLocale, product: Product) {
   const lines = [
-    `### [${product.title}](${abs(locale, `prodotto/${product.slug}/`)})`,
+    `### [${product.title}](${mdAbs(locale, `prodotto/${product.slug}`)})`,
     "",
     productFacts(locale, product),
   ];
@@ -391,6 +445,30 @@ function languageLinks(locale: LlmLocale) {
     .filter((l) => l !== locale)
     .map((l) => `- [${labels[l]} llms.txt](${llmsTxtUrl(l)})`)
     .join("\n");
+}
+
+function brandSummaryBlock(locale: LlmLocale) {
+  const t = copy[locale];
+  return [
+    `## ${t.brandSummary}`,
+    "",
+    `### ${t.brandShortLabel}`,
+    "",
+    t.brandShort,
+    "",
+    `### ${t.brandMediumLabel}`,
+    "",
+    t.brandMedium,
+    "",
+    `### ${t.brandLongLabel}`,
+    "",
+    t.brandLong,
+  ].join("\n");
+}
+
+/** Standalone brand summary markdown (short / medium / long). */
+export function brandSummaryMarkdown(locale: Locale) {
+  return brandSummaryBlock(locale);
 }
 
 function entityFacts(locale: LlmLocale) {
@@ -519,7 +597,7 @@ export function buildLlmsTxt(locale: LlmLocale) {
     "",
     `> ${note(meta)}`,
     "",
-    t.about,
+    brandSummaryBlock(locale),
     "",
   ];
 
@@ -533,7 +611,7 @@ export function buildLlmsTxt(locale: LlmLocale) {
     "",
     `## ${t.shop}`,
     "",
-    `- [${t.home}](${abs(locale)}): ${t.homeNote}`,
+    `- [${t.home}](${mdAbs(locale)}): ${t.homeNote}`,
   );
 
   lines.push("", `## ${t.products}`, "");
@@ -544,7 +622,7 @@ export function buildLlmsTxt(locale: LlmLocale) {
   }
 
   lines.push("", `## ${t.artists}`, "");
-  lines.push(`- [${t.artistsIndex}](${abs(locale, "artisti/")}): ${t.artistsNote}`);
+  lines.push(`- [${t.artistsIndex}](${mdAbs(locale, "artisti")}): ${t.artistsNote}`);
   if (listedArtists.length) {
     for (const a of listedArtists) {
       const desc = note(
@@ -555,7 +633,7 @@ export function buildLlmsTxt(locale: LlmLocale) {
           a.name,
       );
       const ig = a.instagram ? ` · ${a.instagram}` : "";
-      lines.push(`- [${a.name}](${abs(locale, `artisti/${a.slug}/`)}): ${desc}${ig}`);
+      lines.push(`- [${a.name}](${mdAbs(locale, `artisti/${a.slug}`)}): ${desc}${ig}`);
     }
   } else {
     lines.push(t.artistsEmpty);
@@ -563,11 +641,11 @@ export function buildLlmsTxt(locale: LlmLocale) {
 
   if (news.length) {
     lines.push("", `## ${t.news}`, "");
-    lines.push(`- [${t.newsIndex}](${abs(locale, "news/")}): ${t.newsNote}`);
+    lines.push(`- [${t.newsIndex}](${mdAbs(locale, "news")}): ${t.newsNote}`);
     for (const n of [...news].sort((a, b) => b.date.localeCompare(a.date))) {
       const title = newsField(n, locale, "title");
       const excerpt = note(newsField(n, locale, "excerpt"));
-      lines.push(`- [${title}](${abs(locale, `news/${n.slug}/`)}): ${excerpt}`);
+      lines.push(`- [${title}](${mdAbs(locale, `news/${n.slug}`)}): ${excerpt}`);
     }
   }
 
@@ -575,10 +653,10 @@ export function buildLlmsTxt(locale: LlmLocale) {
     "",
     `## ${t.studio}`,
     "",
-    `- [${t.contact}](${abs(locale, "contatti/")}): ${t.contactNote}`,
-    `- [${t.workshops}](${abs(locale, "corsi/")}): ${workshopsIntro(locale) || t.workshopsNote}`,
-    `- [${t.sizeGuide}](${abs(locale, "guida-taglie/")}): ${t.sizeGuideNote}`,
-    `- [${t.bio}](${abs(locale, "bio/")}): ${t.bioNote}`,
+    `- [${t.contact}](${mdAbs(locale, "contatti")}): ${t.contactNote}`,
+    `- [${t.workshops}](${mdAbs(locale, "corsi")}): ${workshopsIntro(locale) || t.workshopsNote}`,
+    `- [${t.sizeGuide}](${mdAbs(locale, "guida-taglie")}): ${t.sizeGuideNote}`,
+    `- [${t.bio}](${mdAbs(locale, "bio")}): ${t.bioNote}`,
     `- ${t.collab}`,
     "",
     `## ${t.faq}`,
@@ -598,10 +676,10 @@ export function buildLlmsTxt(locale: LlmLocale) {
     `## ${t.optional}`,
     "",
     `- [${t.full} (llms-full.txt)](${llmsFullTxtUrl(locale)})`,
-    `- [${t.terms}](${abs(locale, "vendita/")}): ${t.terms}`,
-    `- [${t.privacy}](${abs(locale, "privacy/")}): ${t.privacy}`,
-    `- [${t.cookies}](${abs(locale, "cookie/")}): ${t.cookies}`,
-    `- [${t.withdrawal}](${abs(locale, "recesso/")}): ${t.withdrawal}`,
+    `- [${t.terms}](${mdAbs(locale, "vendita")}): ${t.terms}`,
+    `- [${t.privacy}](${mdAbs(locale, "privacy")}): ${t.privacy}`,
+    `- [${t.cookies}](${mdAbs(locale, "cookie")}): ${t.cookies}`,
+    `- [${t.withdrawal}](${mdAbs(locale, "recesso")}): ${t.withdrawal}`,
     `- [robots.txt](${robotsTxtUrl()})`,
     `- [Sitemap](${sitemapUrl()})`,
     "",
@@ -626,7 +704,7 @@ export function buildLlmsFullTxt(locale: LlmLocale) {
     "",
     `> ${note(meta)}`,
     "",
-    t.about,
+    brandSummaryBlock(locale),
     "",
     t.handmadeNote,
     "",
@@ -665,12 +743,12 @@ export function buildLlmsFullTxt(locale: LlmLocale) {
         a.seoDescription[locale] || a.seoDescription.it || a.bio[locale] || a.bio.it || "",
       );
       const linked = discoveryProducts().filter((p) => p.artistId === a.id);
-      lines.push(`### [${a.name}](${abs(locale, `artisti/${a.slug}/`)})`, "");
+      lines.push(`### [${a.name}](${mdAbs(locale, `artisti/${a.slug}`)})`, "");
       if (desc) lines.push(desc, "");
       if (a.instagram) lines.push(`Instagram: ${a.instagram}`, "");
       if (linked.length) {
         lines.push(
-          linked.map((p) => `- [${p.title}](${abs(locale, `prodotto/${p.slug}/`)})`).join("\n"),
+          linked.map((p) => `- [${p.title}](${mdAbs(locale, `prodotto/${p.slug}`)})`).join("\n"),
           "",
         );
       }
@@ -720,7 +798,7 @@ export function buildLlmsFullTxt(locale: LlmLocale) {
       const title = newsField(n, locale, "title");
       const excerpt = note(newsField(n, locale, "excerpt"));
       const body = note(stripMarkdownLinks(newsField(n, locale, "body"))).slice(0, 800);
-      lines.push(`### [${title}](${abs(locale, `news/${n.slug}/`)})`, "", `${n.date} — ${excerpt}`);
+      lines.push(`### [${title}](${mdAbs(locale, `news/${n.slug}`)})`, "", `${n.date} — ${excerpt}`);
       if (body) lines.push("", body);
       lines.push("");
     }
@@ -729,10 +807,10 @@ export function buildLlmsFullTxt(locale: LlmLocale) {
   lines.push(
     `## ${t.legal}`,
     "",
-    `- [${t.terms}](${abs(locale, "vendita/")})`,
-    `- [${t.privacy}](${abs(locale, "privacy/")})`,
-    `- [${t.cookies}](${abs(locale, "cookie/")})`,
-    `- [${t.withdrawal}](${abs(locale, "recesso/")})`,
+    `- [${t.terms}](${mdAbs(locale, "vendita")})`,
+    `- [${t.privacy}](${mdAbs(locale, "privacy")})`,
+    `- [${t.cookies}](${mdAbs(locale, "cookie")})`,
+    `- [${t.withdrawal}](${mdAbs(locale, "recesso")})`,
     "",
     `See also the compact index: [llms.txt](${llmsTxtUrl(locale)})`,
     `- [robots.txt](${robotsTxtUrl()})`,
@@ -812,6 +890,15 @@ export function plainTextResponse(body: string) {
   return new Response(body, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
+}
+
+export function markdownResponse(body: string) {
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "public, max-age=3600",
     },
   });
