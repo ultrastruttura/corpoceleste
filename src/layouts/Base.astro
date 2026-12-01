@@ -17,6 +17,11 @@ type Props = {
   title: string;
   description?: string;
   image?: string;
+  /** Alt text for og:image / twitter:image (defaults to page title). */
+  imageAlt?: string;
+  /** Pixel size of `image` for Open Graph (product stage uses 1280). */
+  imageWidth?: number;
+  imageHeight?: number;
   /** Absolute or site-relative MP4 for platforms that embed og:video (not WhatsApp). */
   video?: string;
   type?: "website" | "product" | "video.other";
@@ -39,6 +44,9 @@ const {
   title,
   description = defaultDescription,
   image = siteSettings.ogImage,
+  imageAlt,
+  imageWidth,
+  imageHeight,
   video,
   type = "website",
   jsonLd,
@@ -86,6 +94,9 @@ const prefix = localePrefix(locale);
 const ogSrc = image || siteSettings.ogImage || "videos/og-stage.jpg";
 const ogImage = absoluteUrl(ogSrc, Astro.site);
 const ogIsStage = ogSrc.replace(/^\//, "") === "videos/og-stage.jpg";
+const ogImageAlt = String(imageAlt || title || "Corpoceleste").trim();
+const ogImageWidth = imageWidth ?? (ogIsStage ? 1200 : undefined);
+const ogImageHeight = imageHeight ?? (ogIsStage ? 1200 : undefined);
 const ogVideo = video ? absoluteUrl(video, Astro.site) : "";
 const ogType = ogVideo ? "video.other" : type === "product" ? "product" : "website";
 const catalog = {
@@ -146,9 +157,10 @@ const umamiId = noAnalytics ? "" : siteSettings.umamiWebsiteId;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={ogImageAlt} />}
     {ogIsStage && <meta property="og:image:type" content="image/jpeg" />}
-    {ogIsStage && <meta property="og:image:width" content="1200" />}
-    {ogIsStage && <meta property="og:image:height" content="1200" />}
+    {ogImageWidth != null && <meta property="og:image:width" content={String(ogImageWidth)} />}
+    {ogImageHeight != null && <meta property="og:image:height" content={String(ogImageHeight)} />}
     {
       ogVideo && (
         <>
@@ -164,6 +176,7 @@ const umamiId = noAnalytics ? "" : siteSettings.umamiWebsiteId;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
     {
       preloadImage && (
         <link
