@@ -1,4 +1,5 @@
 ---
+colorName: Nero
 title: Corpoceleste logo t-shirt
 artist: content/artists/corpoceleste.md
 price: 20
@@ -7,7 +8,6 @@ kind: shirt
 fitModel: ''
 nuovo: false
 createdAt: 2026-11-16T13:01:07.215Z
-colorName: Nero
 sizes:
   - S
   - M
