@@ -14,8 +14,8 @@ sizes:
   - L
   - XL
   - XXL
-stockS: 11
-stockM: 14
+stockS: 10
+stockM: 15
 stockL: 15
 stockXL: 8
 stockXXL: 2
