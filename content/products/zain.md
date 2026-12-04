@@ -28,7 +28,8 @@ description:
   it: |-
     Maglia 100% cotone 205gr, colore nero (off-white), 50 pezzi
 
-    Stampa frontale (petto) e posteriore (collo): inchiostro all'acqua grigio / Stampa interna etichetta: inchiostro plastisol grigio
+    Stampa frontale (petto) e posteriore (collo): inchiostro all'acqua grigio / Stampa interna etichetta: inchiostro plastisol grigio.
+    Per un riferimento all'ingombro effettivo della stampa rispetto alla superficie della t-shirt: la maglia nelle fotografia è una M.
 
     Due figure speculari, schiena contro schiena, con un cuore trafitto in mezzo a unirle. "Zain" nasce dalla carta degli Amanti dei tarocchi, che qui diventa immagine dei gemelli: due metà che si guardano in direzioni opposte e restano legate da un unico asse.
 
@@ -39,7 +40,8 @@ description:
   en: |-
     100% cotton shirt, 205 gsm, black, 50 pieces
 
-    Front (chest) and back (neck) print: grey water-based ink / Inner label print: grey plastisol ink
+    Front (chest) and back (neck) print: grey water-based ink / Inner label print: grey plastisol ink.
+    For a reference of the actual size of the print relative to the garment: the size shown in the photographs is a M.
 
     Two mirrored figures, back to back, joined by a pierced heart at the center. "Zain" takes its cue from the Lovers card of the tarot, which here becomes an image of the twins: two halves facing opposite directions, held together by a single axis.
 
@@ -50,7 +52,8 @@ description:
   de: |-
     Shirt aus 100 % Baumwolle, 205 g/m², schwarz, 50 Stück
 
-    Druck vorne (Brust) und hinten (Nacken): graue Farbe auf Wasserbasis / Druck am Innenetikett: graue Plastisolfarbe
+    Druck vorne (Brust) und hinten (Nacken): graue Farbe auf Wasserbasis / Druck am Innenetikett: graue Plastisolfarbe.
+    Als Referenz für die tatsächliche Größe des Drucks im Verhältnis zur Stoffoberfläche: Die auf den Fotos gezeigte Größe ist M.
 
     Zwei spiegelbildliche Figuren, Rücken an Rücken, verbunden durch ein durchbohrtes Herz in der Mitte. „Zain“ geht auf die Karte der Liebenden im Tarot zurück, die hier zum Bild der Zwillinge wird: zwei Hälften, die in entgegengesetzte Richtungen blicken und durch eine einzige Achse verbunden bleiben.
 
