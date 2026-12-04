@@ -29,6 +29,7 @@ description:
     Maglia 100% cotone 180gr, colore nero, 25 pezzi
 
     Stampa frontale (cuore) e posteriore (schiena): inchiostro all'acqua con pigmento rosso scuro.
+    Per un riferimento all'ingombro effettivo della stampa rispetto alla superficie del capo: la maglia nelle fotografia è una M.
 
     Questa illustrazione di Claude Paradin (1512/1573) si intitola "Parce Imperator" ed è tratta dalla seconda edizione ampliata della sua opera "Devises Heroïques" (Lione, 1557)
     Il commento all'immagine, scritto dallo stesso Paradin e tradotto qui dal francese dell'epoca, recita:
@@ -43,6 +44,7 @@ description:
     T-shirt, 100% cotton, 180 gsm, black, 25 pieces
 
     Front (over the heart) and back print: water-based ink with dark red pigment.
+    For a reference of the actual size of the print relative to the garment: the size shown in the photographs is a M.
 
     This illustration by Claude Paradin (1512/1573) is titled "Parce Imperator" and is taken from the second, expanded edition of his Devises Heroïques (Lyon, 1557).
     The commentary on the image, written by Paradin himself and translated here from the French of the time, reads:
@@ -57,6 +59,7 @@ description:
     T-Shirt, 100 % Baumwolle, 180 g/m², Farbe Schwarz, 25 Stück
 
     Druck vorne (auf der Herzseite) und hinten (Rücken): wasserbasierte Farbe mit dunkelrotem Pigment.
+    Als Referenz für die tatsächliche Größe des Drucks im Verhältnis zur Stoffoberfläche: Die auf den Fotos gezeigte Größe ist M.
 
     Diese Illustration von Claude Paradin (1512/1573) trägt den Titel „Parce Imperator“ und stammt aus der zweiten, erweiterten Ausgabe seines Werks Devises Heroïques (Lyon, 1557).
     Der Kommentar zum Bild, von Paradin selbst verfasst und hier aus dem damaligen Französisch übersetzt, lautet:
