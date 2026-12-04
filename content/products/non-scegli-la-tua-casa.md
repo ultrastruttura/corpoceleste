@@ -30,6 +30,7 @@ description:
     Longsleeve 100% cotone 205gr, colore nero, 50 pezzi
 
     Stampa frontale (petto) e posteriore (collo) e su entrambe le maniche: colore a corrosione all'acqua, bianco caldo/giallo leggero. Stampata a mano.
+    Per un riferimento all'ingombro effettivo della stampa rispetto alla superficie della t-shirt: la maglia nelle fotografia è una M.
 
     Dice l'artista descrivendo l'illustrazione su questa maglietta:
     "Plutone è stato dimenticato.
@@ -75,6 +76,7 @@ description:
     Long-sleeve, 100% cotton, 205 gsm, black, 50 pieces
 
     Front print (chest) and back print (neck), plus both sleeves: water-based discharge ink, warm white/light yellow. Hand-printed.
+    For a reference of the actual size of the print relative to the garment: the size shown in the photographs is a M.
 
     The artist describes the illustration on this shirt:
     "Pluto has been forgotten.
@@ -120,6 +122,7 @@ description:
     Longsleeve aus 100 % Baumwolle, 205 g/m², Farbe Schwarz, 50 Stück
 
     Frontdruck (Brust) und Rückendruck (Nacken) sowie auf beiden Ärmeln: Wasserbasierte Ätzdruckfarbe (Discharge), warmes Weiß/leichtes Gelb. Handbedruckt.
+    Als Referenz für die tatsächliche Größe des Drucks im Verhältnis zur Stoffoberfläche: Die auf den Fotos gezeigte Größe ist M.
 
     Die Künstlerin bzw. der Künstler beschreibt die Illustration auf diesem Shirt wie folgt:
     „Pluto wurde vergessen.
