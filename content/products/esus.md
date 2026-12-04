@@ -29,7 +29,8 @@ description:
   it: |-
     Maglia 100% cotone 205gr, colore cotone naturale (off-white), 50 pezzi
 
-    Stampa frontale (petto) e posteriore (collo): inchiostro all'acqua con pigmento nero e porporina argento (la stampa è nera ma ha alcuni riflessi argentei) / Stampa interna etichetta: inchiostro plastisol grigio
+    Stampa frontale (petto) e posteriore (collo): inchiostro all'acqua con pigmento nero e porporina argento (la stampa è nera ma ha alcuni riflessi argentei) / Stampa interna etichetta: inchiostro plastisol grigio.
+    Per un riferimento all'ingombro effettivo della stampa rispetto alla superficie della t-shirt: la maglia nelle fotografia è una M.
 
     Dice l'artista descrivendo l'illustrazione su questa maglietta:
     "Esus è un'antica divinità gallica, conosciuta attraverso poche testimonianze romane nelle quali appare associata a un albero e a un enigmatico contesto rituale. La sua natura originaria rimane sconosciuta. Prima dell'incontro con il mondo classico non abbiamo rappresentazioni antropomorfe di come le popolazioni galliche potrebbero aver concepito il sacro: forze, entità e manifestazioni della natura, forse non distinte nettamente da essa.
@@ -43,7 +44,8 @@ description:
   en: |-
     T-shirt 100% cotton 205gsm, natural cotton color (off-white), 50 pieces
 
-    Front (chest) and back (nape) print: water-based ink with black pigment and metallic silver powder (the print is black with some silver highlights) / Inside label print: gray plastisol ink
+    Front (chest) and back (nape) print: water-based ink with black pigment and metallic silver powder (the print is black with some silver highlights) / Inside label print: gray plastisol ink.
+    For reference on the actual size of the print relative to the surface of the t-shirt: the shirt in the photographs is a size M.
 
     The artist says, describing the illustration on this T-shirt:
     “Esus is an ancient Gallic deity, known through a few Roman testimonies in which he appears associated with a tree and with an enigmatic ritual context. His original nature remains unknown. Before the encounter with the classical world, we have no anthropomorphic depictions of how the Gallic peoples might have conceived the sacred: forces, entities and manifestations of nature, perhaps not sharply distinguished from it.
@@ -57,7 +59,8 @@ description:
   de: |-
     T-Shirt 100 % Baumwolle 205 g/m², Farbe Naturbaumwolle (Off-White), 50 Stück
 
-    Druck vorne (Brust) und hinten (Nacken): wasserbasierte Druckfarbe mit schwarzem Pigment und metallischem Silberpuder (der Druck ist schwarz, mit einigen silbernen Reflexen) / Druck auf dem Innenetikett: graue Plastisolfarbe
+    Druck vorne (Brust) und hinten (Nacken): wasserbasierte Druckfarbe mit schwarzem Pigment und metallischem Silberpuder (der Druck ist schwarz, mit einigen silbernen Reflexen) / Druck auf dem Innenetikett: graue Plastisolfarbe.
+    Als Referenz für die tatsächliche Größe des Drucks im Verhältnis zur Fläche des T-Shirts: Das T-Shirt auf den Fotos ist eine Größe M.
 
     Der Künstler sagt über die Illustration auf diesem T-Shirt:
     "Esus ist eine alte gallische Gottheit, die uns nur durch wenige römische Zeugnisse bekannt ist, in denen er mit einem Baum und einem rätselhaften rituellen Kontext in Verbindung gebracht wird. Seine ursprüngliche Natur bleibt unbekannt. Vor der Begegnung mit der klassischen Welt gibt es keine anthropomorphen Darstellungen davon, wie die gallischen Völker das Heilige begriffen haben könnten: als Kräfte, Wesenheiten und Erscheinungsformen der Natur, vielleicht nicht klar von ihr unterschieden.
