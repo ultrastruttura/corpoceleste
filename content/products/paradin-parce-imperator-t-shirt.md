@@ -5,7 +5,7 @@ price: 25
 status: available
 kind: shirt
 fitModel: content/fit-models/t-shirt-gl5000-cotone-180g.md
-nuovo: true
+nuovo: false
 createdAt: 2026-11-22T11:22:28.550Z
 composition: 100% cotone 180gr
 sizes:
