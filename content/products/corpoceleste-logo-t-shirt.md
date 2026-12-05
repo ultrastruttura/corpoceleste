@@ -55,8 +55,8 @@ description:
     Der Handdruck bringt unvermeidliche Abweichungen zwischen den einzelnen Kleidungsstücken mit sich: Positionierung, Druckstärke und Farbauftrag können von Shirt zu Shirt leicht variieren. Diese Unterschiede sind keine Mängel, sondern das Kennzeichen von Handarbeit und machen jedes Teil zu einem Unikat.
     Die Fotos dienen lediglich der Veranschaulichung. Das tatsächliche Produkt kann geringfügige Farb- und Texturabweichungen gegenüber der Online-Darstellung aufweisen. Mit dem Kauf bestätigt der Kunde, über den handgefertigten und limitierten Charakter des Kleidungsstücks informiert zu sein, und akzeptiert die beschriebenen Abweichungen als integralen Bestandteil des Produktwerts. Solche Unterschiede stellen keinen Grund für Rückgabe, Widerruf oder Reklamation dar.
 seoDescription:
-  it: ''
-  en: ''
-  de: ''
+  it: 'T-shirt nera 100% cotone 180 gr, serigrafata a mano con inchiostro all''acqua argento e rosso scuro. Ogni pezzo è unico, con una sfumatura diversa.'
+  en: 'Black 100% cotton tee, 180 gsm, hand screen-printed with water-based silver-white and dark red ink. Every print has its own unique gradient.'
+  de: 'Schwarzes T-Shirt aus 100 % Baumwolle, 180 g/m², von Hand siebgedruckt mit wasserbasierter Farbe in Silberweiß und Dunkelrot. Jeder Druck ein Unikat.'
 ---
 
