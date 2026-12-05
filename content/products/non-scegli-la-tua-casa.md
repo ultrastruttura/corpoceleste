@@ -6,7 +6,7 @@ price: 45
 status: available
 kind: shirt
 fitModel: content/fit-models/longsleeve-gl2400-cotone-205gr.md
-nuovo: true
+nuovo: false
 createdAt: 2026-11-16T17:28:31.008Z
 composition: 100% cotone
 sizes:
