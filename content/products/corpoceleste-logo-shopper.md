@@ -6,7 +6,7 @@ price: 12
 status: available
 kind: shopper
 fitModel: ''
-nuovo: true
+nuovo: false
 createdAt: 2026-11-16T12:53:06.622Z
 composition: 100% cotone 130 gr
 sizes: []
