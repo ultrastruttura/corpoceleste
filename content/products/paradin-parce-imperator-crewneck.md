@@ -5,7 +5,7 @@ price: 35
 status: available
 kind: shirt
 fitModel: content/fit-models/felpa-cwg004-cotone80-poliestere20-280gr.md
-nuovo: true
+nuovo: false
 createdAt: 2026-11-22T11:22:28.550Z
 composition: 80% cotone 20% poliestere 280gr
 sizes:
