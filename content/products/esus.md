@@ -6,7 +6,7 @@ price: 40
 status: available
 kind: shirt
 fitModel: content/fit-models/t-shirt-cotone-205gr.md
-nuovo: true
+nuovo: false
 createdAt: 2026-11-16T17:08:38.205Z
 composition: 100% cotone
 sizes:
