@@ -44,7 +44,7 @@ export async function ensureSchema() {
       args: ["schema_version"],
     });
     const current = String(ver.rows[0]?.value || "");
-    if (current !== "6") {
+    if (current !== "7") {
       for (const sql of [
         `ALTER TABLE shop_orders ADD COLUMN order_year INTEGER`,
         `ALTER TABLE shop_orders ADD COLUMN order_seq INTEGER`,
@@ -58,17 +58,23 @@ export async function ensureSchema() {
         `ALTER TABLE settlements ADD COLUMN deal_id TEXT`,
         // Nullable: NULL = legacy row, adopt Tina baseline on first sync without inventing sales.
         `ALTER TABLE stock_levels ADD COLUMN tina_base INTEGER`,
+        `CREATE TABLE IF NOT EXISTS order_seq_counters (
+          order_year INTEGER PRIMARY KEY,
+          next_seq INTEGER NOT NULL DEFAULT 0
+        )`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_orders_year_seq
+          ON shop_orders(order_year, order_seq)`,
       ]) {
         try {
           await db.execute(sql);
         } catch {
-          /* column already exists */
+          /* column/index already exists, or duplicate year/seq still uncleansed */
         }
       }
       await db.execute({
         sql: `INSERT INTO portal_meta (key, value) VALUES (?, ?)
               ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-        args: ["schema_version", "6"],
+        args: ["schema_version", "7"],
       });
     }
     migrated = true;

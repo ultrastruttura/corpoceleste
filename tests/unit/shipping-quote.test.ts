@@ -10,10 +10,6 @@ vi.mock("../../server/abuse-limit.js", () => ({
   abuseLimit: mocks.abuseLimit,
 }));
 
-vi.mock("../../server/live-catalog.js", () => ({
-  listLiveCatalogProducts: vi.fn(async () => []),
-}));
-
 vi.mock("../../server/order-pricing.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../server/order-pricing.js")>();
   return {
@@ -108,26 +104,11 @@ describe("shipping-quote handler", () => {
     expect(res.statusCode).toBe(204);
   });
 
-  it("rejects non-POST (except live_stock GET)", async () => {
+  it("rejects non-POST", async () => {
     const res = mockRes();
     await handler({ method: "GET", query: {}, headers: {} } as never, res as never);
     expect(res.statusCode).toBe(405);
     expect(res.body).toEqual({ error: "Method not allowed" });
-  });
-
-  it("live_stock GET soft-fails bad origin with empty products (no 403)", async () => {
-    const res = mockRes();
-    await handler(
-      {
-        method: "GET",
-        query: { live_stock: "1" },
-        headers: { origin: "https://evil.example" },
-      } as never,
-      res as never,
-    );
-    expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ products: [] });
-    expect(mocks.abuseLimit).not.toHaveBeenCalled();
   });
 
   it("stops when origin gate fails", async () => {

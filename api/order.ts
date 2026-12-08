@@ -228,6 +228,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   });
   if (shop.ok === false) {
     console.error("order: shop mail failed");
+    if (stockHeld) {
+      try {
+        const { abandonBankHold } = await import("../server/github-stock.js");
+        await abandonBankHold(bankId);
+      } catch (err) {
+        console.error("order: abandon bank hold after mail fail", err);
+      }
+    }
     return res.status(502).send("Mail failed");
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   paypalHoldId,
   remainingStockLines,
+  restoreLinesFromHold,
   stockLineKey,
   type LedgerRecord,
 } from "../../server/github-stock";
@@ -80,5 +81,40 @@ describe("stock line checkpoints", () => {
 
     const secondPass = remainingStockLines(lines, state);
     expect(secondPass).toEqual([]);
+  });
+});
+
+describe("restoreLinesFromHold", () => {
+  it("restores only stockAppliedKeys lines", () => {
+    expect(
+      restoreLinesFromHold(
+        ledger({
+          stockComplete: true,
+          stockAppliedKeys: ["tee:M:1"],
+        }),
+      ),
+    ).toEqual([{ id: "tee", size: "M", qty: 1 }]);
+  });
+
+  it("does not invent stock when keys are explicitly empty (preorder no-ops)", () => {
+    expect(
+      restoreLinesFromHold(
+        ledger({
+          stockComplete: true,
+          stockAppliedKeys: [],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("falls back to all lines for legacy ledgers without stockAppliedKeys", () => {
+    expect(
+      restoreLinesFromHold(
+        ledger({
+          stockComplete: true,
+          stockAppliedKeys: undefined,
+        }),
+      ),
+    ).toEqual(lines);
   });
 });

@@ -69,6 +69,19 @@ export function remainingStockLines(lines: OrderLine[], ledger: LedgerRecord): O
   return lines.filter((l) => !keys.has(stockLineKey(l)));
 }
 
+/**
+ * Lines to put back on abandon/expiry.
+ * Explicit `stockAppliedKeys` (even `[]`) wins — empty means every line was a no-op (preorder).
+ * Legacy ledgers without the field still restore all completed lines.
+ */
+export function restoreLinesFromHold(hold: LedgerRecord): OrderLine[] {
+  if (Array.isArray(hold.stockAppliedKeys)) {
+    const keys = new Set(hold.stockAppliedKeys);
+    return (hold.lines || []).filter((l) => keys.has(stockLineKey(l)));
+  }
+  return hold.stockComplete ? hold.lines || [] : [];
+}
+
 /** Another webhook delivery is mid-flight (soft lock via ledger status). */
 export class LedgerBusyError extends Error {
   constructor(captureId: string) {
@@ -263,7 +276,8 @@ function ledgerAgeMs(ledger: LedgerRecord) {
 
 /**
  * Claim idempotency slot or resume incomplete work.
- * - done → skip
+ * - done (and not released) → skip
+ * - done + releasedAt → re-claim (bank paid after unpaid soft-hold restore)
  * - young processing → busy (caller should 5xx so PayPal retries)
  * - pending/failed/stale processing → mark processing and continue
  * - missing → create processing
@@ -274,7 +288,7 @@ export async function claimOrResumeLedger(
   meta?: { expectedTotal?: string; paidTotal?: string },
 ): Promise<{ action: "skip" | "process"; ledger: LedgerRecord }> {
   const existing = await getLedger(captureId);
-  if (existing?.status === "done") {
+  if (existing?.status === "done" && !existing.releasedAt) {
     return { action: "skip", ledger: existing };
   }
   if (existing?.status === "processing" && ledgerAgeMs(existing) < PROCESSING_STALE_MS) {
@@ -282,23 +296,34 @@ export async function claimOrResumeLedger(
   }
 
   const path = ledgerPath(captureId);
+  const reclaimed = Boolean(existing?.releasedAt);
   const ledger: LedgerRecord = {
     ...(existing || { captureId, lines, emailed: false }),
     captureId,
-    lines: existing?.lines?.length ? existing.lines : lines,
+    lines: !reclaimed && existing?.lines?.length ? existing.lines : lines,
     status: "processing",
     at: new Date().toISOString(),
     ...meta,
   };
-  // Keep progress fields from existing resume.
-  if (existing?.stockNotes?.length) ledger.stockNotes = existing.stockNotes;
-  if (existing?.stockAppliedKeys?.length) ledger.stockAppliedKeys = existing.stockAppliedKeys;
-  if (existing?.stockComplete) ledger.stockComplete = existing.stockComplete;
-  if (existing?.packlinkRef) ledger.packlinkRef = existing.packlinkRef;
-  if (existing?.packlinkLabels) ledger.packlinkLabels = existing.packlinkLabels;
-  if (existing?.packlinkError) ledger.packlinkError = existing.packlinkError;
-  if (existing?.packlinkServiceId != null) ledger.packlinkServiceId = existing.packlinkServiceId;
-  if (existing?.emailed) ledger.emailed = existing.emailed;
+  if (reclaimed) {
+    // Unpaid hold was restored — must decrement again on mark-paid / capture.
+    delete ledger.releasedAt;
+    delete ledger.stockComplete;
+    delete ledger.stockAppliedKeys;
+    delete ledger.stockNotes;
+    delete ledger.error;
+    delete ledger.consumedBy;
+  } else {
+    // Keep progress fields from existing resume.
+    if (existing?.stockNotes?.length) ledger.stockNotes = existing.stockNotes;
+    if (existing?.stockAppliedKeys?.length) ledger.stockAppliedKeys = existing.stockAppliedKeys;
+    if (existing?.stockComplete) ledger.stockComplete = existing.stockComplete;
+    if (existing?.packlinkRef) ledger.packlinkRef = existing.packlinkRef;
+    if (existing?.packlinkLabels) ledger.packlinkLabels = existing.packlinkLabels;
+    if (existing?.packlinkError) ledger.packlinkError = existing.packlinkError;
+    if (existing?.packlinkServiceId != null) ledger.packlinkServiceId = existing.packlinkServiceId;
+    if (existing?.emailed) ledger.emailed = existing.emailed;
+  }
 
   if (holdStoreActive(captureId)) {
     if (existing) {
@@ -307,11 +332,12 @@ export async function claimOrResumeLedger(
     }
     if (await createHold(ledger)) return { action: "process", ledger };
     const again = await getHold(captureId);
-    if (again?.status === "done") return { action: "skip", ledger: again };
+    if (again?.status === "done" && !again.releasedAt) return { action: "skip", ledger: again };
     if (again?.status === "processing" && ledgerAgeMs(again) < PROCESSING_STALE_MS) {
       throw new LedgerBusyError(captureId);
     }
-    if (again) return { action: "process", ledger: again };
+    // Prefer our claim payload (clears releasedAt on reclaim); don't reuse a stale released row.
+    if (again) return { action: "process", ledger };
     throw new Error(`Hold claim failed ${captureId}`);
   }
 
@@ -329,11 +355,11 @@ export async function claimOrResumeLedger(
     const status = (err as { status?: number }).status;
     if (status === 409 || status === 422) {
       const again = await getLedger(captureId);
-      if (again?.status === "done") return { action: "skip", ledger: again };
+      if (again?.status === "done" && !again.releasedAt) return { action: "skip", ledger: again };
       if (again?.status === "processing" && ledgerAgeMs(again) < PROCESSING_STALE_MS) {
         throw new LedgerBusyError(captureId);
       }
-      if (again) return { action: "process", ledger: again };
+      if (again) return { action: "process", ledger };
     }
     throw err;
   }
@@ -683,10 +709,7 @@ export async function abandonPaypalHold(holdId: string): Promise<void> {
   const hold = await getLedger(holdId);
   if (!hold || hold.kind !== "paypal_hold") return;
   if (hold.releasedAt || hold.consumedBy) return;
-  const applied = (hold.lines || []).filter((l) =>
-    (hold.stockAppliedKeys || []).includes(stockLineKey(l)),
-  );
-  const lines = applied.length ? applied : hold.stockComplete ? hold.lines || [] : [];
+  const lines = restoreLinesFromHold(hold);
   if (lines.length) await applyStockIncrement(lines);
   await writeLedger({
     ...hold,
@@ -775,11 +798,7 @@ export async function releaseExpiredPaypalHolds(now = Date.now()): Promise<strin
     if (!ledger || ledger.kind !== "paypal_hold") continue;
     if (ledger.releasedAt || ledger.consumedBy) continue;
     if (ledgerAgeMs(ledger) < PAYPAL_HOLD_TTL_MS) continue;
-    const applied = (ledger.lines || []).filter((l) =>
-      (ledger.stockAppliedKeys || []).includes(stockLineKey(l)),
-    );
-    const toRestore =
-      applied.length > 0 ? applied : ledger.stockComplete ? ledger.lines || [] : [];
+    const toRestore = restoreLinesFromHold(ledger);
     if (!toRestore.length && !ledger.stockComplete) continue;
     const notes = toRestore.length ? await applyStockIncrement(toRestore) : [];
     await writeLedger({
@@ -834,10 +853,7 @@ export async function abandonBankHold(bankExternalId: string): Promise<void> {
   const hold = await getLedger(bankExternalId);
   if (!hold || hold.kind !== "bank") return;
   if (hold.releasedAt || hold.consumedBy) return;
-  const applied = (hold.lines || []).filter((l) =>
-    (hold.stockAppliedKeys || []).includes(stockLineKey(l)),
-  );
-  const lines = applied.length ? applied : hold.stockComplete ? hold.lines || [] : [];
+  const lines = restoreLinesFromHold(hold);
   if (lines.length) await applyStockIncrement(lines);
   await writeLedger({
     ...hold,
@@ -869,7 +885,8 @@ export async function releaseExpiredBankHolds(
     if (!ledger.stockComplete) continue;
     if (ledgerAgeMs(ledger) < BANK_HOLD_TTL_MS) continue;
     if (await isPaid(id)) continue;
-    const notes = await applyStockIncrement(ledger.lines || []);
+    const toRestore = restoreLinesFromHold(ledger);
+    const notes = toRestore.length ? await applyStockIncrement(toRestore) : [];
     await writeLedger({
       ...ledger,
       kind: "bank",

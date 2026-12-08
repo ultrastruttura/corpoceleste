@@ -185,12 +185,18 @@ function newsletterPopupWasDismissed() {
   }
 }
 
+function isTypingTarget(el: Element | null) {
+  if (!(el instanceof HTMLElement)) return false;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return el.isContentEditable;
+}
+
 function bindNewsletterPopup() {
   const popup = document.querySelector<HTMLElement>("[data-nl-popup]");
   const bg = document.querySelector<HTMLElement>("[data-nl-popup-bg]");
   if (!popup || !bg || newsletterPopupWasDismissed()) return;
 
-  const form = popup.querySelector<HTMLFormElement>(".newsletter-form");
   let open = false;
 
   const close = () => {
@@ -202,6 +208,7 @@ function bindNewsletterPopup() {
   };
 
   let waitingOnDrawer = false;
+  let waitingOnTyping = false;
   const show = () => {
     if (open || newsletterPopupWasDismissed()) return;
     const drawer = document.querySelector<HTMLElement>("[data-cart-drawer]");
@@ -217,6 +224,21 @@ function bindNewsletterPopup() {
       mo.observe(drawer, { attributes: true, attributeFilter: ["class"] });
       return;
     }
+    // Don't steal caret from footer newsletter / other fields mid-type.
+    if (isTypingTarget(document.activeElement)) {
+      if (waitingOnTyping) return;
+      waitingOnTyping = true;
+      const resume = () => {
+        window.setTimeout(() => {
+          if (isTypingTarget(document.activeElement)) return;
+          document.removeEventListener("focusout", resume);
+          waitingOnTyping = false;
+          show();
+        }, 0);
+      };
+      document.addEventListener("focusout", resume);
+      return;
+    }
     open = true;
     bg.hidden = false;
     popup.hidden = false;
@@ -230,8 +252,12 @@ function bindNewsletterPopup() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && open) close();
   });
-  form?.addEventListener("submit", () => {
-    dismissNewsletterPopup();
+  // Footer + popup share .newsletter-form — any subscribe dismisses the delay.
+  document.querySelectorAll<HTMLFormElement>(".newsletter-form").forEach((form) => {
+    form.addEventListener("submit", () => {
+      if (open) close();
+      else dismissNewsletterPopup();
+    });
   });
 
   window.setTimeout(show, NL_POPUP_DELAY_MS);

@@ -1701,10 +1701,6 @@ body.cart-open {
   max-width: 420px;
 }
 
-.newsletter-form--block {
-  margin-bottom: 36px;
-}
-
 .newsletter-row {
   display: flex;
   gap: 0;

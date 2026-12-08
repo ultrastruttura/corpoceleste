@@ -181,7 +181,6 @@ const it = {
     notes: "Note",
     send: "Invia",
     subscribe: "Iscriviti",
-    newsletterEmail: "Email newsletter",
     privacy: "informativa privacy",
     privacyCheck: (privacy: string) => `Ho letto l’${privacy}.`,
     newsletterCheck: (privacy: string) =>
@@ -192,10 +191,7 @@ const it = {
   },
   contact: {
     title: "Contatti",
-    previousShop: "Shop precedente, 2012–2019.",
-    paintings: "Pittura e progetti paralleli di Andrea Baldelli.",
     linksTitle: "Contatti e social",
-    pastTitle: "Vecchi progetti",
     photoAlt: (name: string) =>
       `${name}, serigrafo Corpoceleste — studio di serigrafia artistica e maglie stampate a mano a Bergamo`,
   },
@@ -692,7 +688,6 @@ const en: typeof it = {
     notes: "Notes",
     send: "Send",
     subscribe: "Subscribe",
-    newsletterEmail: "Newsletter email",
     privacy: "privacy notice",
     privacyCheck: (privacy: string) => `I have read the ${privacy}.`,
     newsletterCheck: (privacy: string) =>
@@ -703,10 +698,7 @@ const en: typeof it = {
   },
   contact: {
     title: "Contact",
-    previousShop: "Previous shop, 2012–2019.",
-    paintings: "Painting and parallel projects by Andrea Baldelli.",
     linksTitle: "Contact and social",
-    pastTitle: "Past projects",
     photoAlt: (name: string) =>
       `${name}, Corpoceleste screen printer — artist screen-printing studio and hand-printed shirts in Bergamo`,
   },
@@ -1203,7 +1195,6 @@ const de: typeof it = {
     notes: "Anmerkungen",
     send: "Senden",
     subscribe: "Abonnieren",
-    newsletterEmail: "E-Mail für den Newsletter",
     privacy: "Datenschutzhinweise",
     privacyCheck: (privacy: string) => `Ich habe die ${privacy} gelesen.`,
     newsletterCheck: (privacy: string) =>
@@ -1214,10 +1205,7 @@ const de: typeof it = {
   },
   contact: {
     title: "Kontakt",
-    previousShop: "Vorheriger Shop, 2012–2019.",
-    paintings: "Malerei und parallele Projekte von Andrea Baldelli.",
     linksTitle: "Kontakt und Social",
-    pastTitle: "Frühere Projekte",
     photoAlt: (name: string) =>
       `${name}, Siebdrucker Corpoceleste — Atelier für künstlerischen Siebdruck und handgedruckte Shirts in Bergamo`,
   },
