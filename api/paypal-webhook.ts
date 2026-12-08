@@ -294,7 +294,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const { consumePaypalHold } = await import("../server/github-stock.js");
         earlyHold = await consumePaypalHold(relatedOrderId, captureId);
       } catch (err) {
+        // Fail closed: never price/decrement as if there was no hold (double-cut / false OOS).
         console.warn("paypal-webhook: early consume hold failed", captureId, err);
+        return res.status(500).json({ error: "Hold consume failed" });
       }
     }
     // Any live hold (complete or partial): catalog already reflects reserved units.

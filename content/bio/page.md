@@ -15,7 +15,7 @@ body:
 
     Prima di CORPOCELESTE ho creato etichette e progetti di edizione indipendenti.
 
-    Con [CORPOC](https://ccoorrppoocc.wordpress.com/) tra il 2011 e il 2019 abbiamo curato, stampato e distribuito edizioni limitate in vari formati: t-shirts, stampe d’arte, dischi (in particolare in vinile) e libri a fumetti, di artisti italiani e internazionali. L’archivio CORPOC resta su quel sito; il progetto attuale è **Corpoceleste** su [corpoceleste.eu](https://www.corpoceleste.eu/).
+    Con [CORPOC](https://ccoorrppoocc.wordpress.com/) tra il 2011 e il 2019 abbiamo curato, stampato e distribuito edizioni limitate in vari formati: t-shirts, stampe d’arte, dischi (in particolare in vinile) e libri a fumetti, di artisti italiani e internazionali.
 
     Con [Satellite Press](https://www.instagram.com/satellitepress/) abbiamo progettato e realizzato stampe e libri d’artista in tiratura limitata, utilizzando non solo la serigrafia ma anche le tecniche calcografiche o la stampa giclée.
 
@@ -23,7 +23,7 @@ body:
 
     Sono aperto a collaborazioni: stampe d’autore e serigrafie con artisti e con band. Porto in queste collaborazioni l’esperienza del mio passato DIY nell’ambito discografico.
 
-    Quando ho modo dipingo, e in questo campo cerco — guardacaso — di stare piuttosto lontano dalla serigrafia: riprodurre in stampa i miei lavori sarebbe decisamente complesso, sia per texture che per trasparenze. Immagino non sia un caso. Puoi dare un’occhiata [qui](https://ultrastruttura.com/).
+    Quando ho modo dipingo, e in questo campo cerco — guardacaso — di stare piuttosto lontano dalla serigrafia: riprodurre in stampa i miei lavori sarebbe decisamente complesso, sia per texture che per trasparenze. Puoi dare un’occhiata [qui](https://ultrastruttura.com/).
   en: |-
     I was born in 1984; I live and work (near) Bergamo, northern Italy.
 
@@ -37,7 +37,7 @@ body:
 
     Before CORPOCELESTE I started independent labels and edition projects.
 
-    With [CORPOC](https://ccoorrppoocc.wordpress.com/), from 2011 to 2019, we curated, printed and distributed limited editions in many formats: t-shirts, art prints, records (especially vinyl) and comics, by Italian and international artists. The CORPOC archive stays there; the current project is **Corpoceleste** at [corpoceleste.eu](https://www.corpoceleste.eu/).
+    With [CORPOC](https://ccoorrppoocc.wordpress.com/), from 2011 to 2019, we curated, printed and distributed limited editions in many formats: t-shirts, art prints, records (especially vinyl) and comics, by Italian and international artists.
 
     With [Satellite Press](https://www.instagram.com/satellitepress/) we designed and made limited artist prints and books, using not only screen printing but also intaglio and giclée.
 
@@ -45,7 +45,7 @@ body:
 
     I’m open to collaborations: artist prints and screen printing with artists and with bands. I bring to those projects the experience of my DIY past in the record world.
 
-    When I can, I paint — and in that field I try, unsurprisingly, to stay rather far from screen printing: reproducing my work in print would be very complex, for texture and transparencies alike. I don’t think that’s a coincidence. You can have a look [here](https://ultrastruttura.com/).
+    When I can, I paint — and in that field I try, unsurprisingly, to stay rather far from screen printing: reproducing my work in print would be very complex, for texture and transparencies alike. You can have a look [here](https://ultrastruttura.com/).
   de: |-
     Ich wurde 1984 geboren und lebe und arbeite (in der Nähe von) Bergamo, Norditalien.
 
@@ -59,7 +59,7 @@ body:
 
     Vor CORPOCELESTE habe ich unabhängige Labels und Editionsprojekte aufgebaut.
 
-    Mit [CORPOC](https://ccoorrppoocc.wordpress.com/) haben wir von 2011 bis 2019 limitierte Editionen in vielen Formaten kuratiert, gedruckt und vertrieben: T-Shirts, Kunstdrucke, Platten (vor allem Vinyl) und Comics, von italienischen und internationalen Künstler:innen. Das CORPOC-Archiv bleibt dort; das aktuelle Projekt ist **Corpoceleste** auf [corpoceleste.eu](https://www.corpoceleste.eu/).
+    Mit [CORPOC](https://ccoorrppoocc.wordpress.com/) haben wir von 2011 bis 2019 limitierte Editionen in vielen Formaten kuratiert, gedruckt und vertrieben: T-Shirts, Kunstdrucke, Platten (vor allem Vinyl) und Comics, von italienischen und internationalen Künstler:innen.
 
     Mit [Satellite Press](https://www.instagram.com/satellitepress/) haben wir limitierte Künstlerdrucke und -bücher entworfen und umgesetzt, nicht nur im Siebdruck, sondern auch mit Tiefdruck und Giclée.
 
@@ -67,6 +67,6 @@ body:
 
     Ich bin offen für Kollaborationen: Künstlerdrucke und Siebdruck mit Künstler:innen und mit Bands. In diese Projekte bringe ich die Erfahrung aus meiner DIY-Vergangenheit im Plattenbereich mit.
 
-    Wenn ich kann, male ich — und dabei halte ich mich, wie der Zufall will, eher fern vom Siebdruck: meine Arbeiten in Druck zu reproduzieren wäre sehr komplex, wegen Textur und Transparenz. Das ist wohl kein Zufall. Du kannst [hier](https://ultrastruttura.com/) vorbeischauen.
+    Wenn ich kann, male ich — und dabei halte ich mich, wie der Zufall will, eher fern vom Siebdruck: meine Arbeiten in Druck zu reproduzieren wäre sehr komplex, wegen Textur und Transparenz. Du kannst [hier](https://ultrastruttura.com/) vorbeischauen.
 ---
 

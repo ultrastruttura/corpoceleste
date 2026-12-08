@@ -137,4 +137,12 @@ CREATE TABLE IF NOT EXISTS stock_levels (
 );
 CREATE INDEX IF NOT EXISTS idx_shop_orders_status ON shop_orders(status);
 CREATE INDEX IF NOT EXISTS idx_shop_orders_created ON shop_orders(created_at);
+
+/** Atomic per-year display numbers (1/26, 2/26…) — avoids MAX+1 races. */
+CREATE TABLE IF NOT EXISTS order_seq_counters (
+  order_year INTEGER PRIMARY KEY,
+  next_seq INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_orders_year_seq
+  ON shop_orders(order_year, order_seq);
 `;

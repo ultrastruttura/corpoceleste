@@ -134,13 +134,29 @@ function mapRow(r: Record<string, unknown>): ShopOrder {
   };
 }
 
-async function nextSeqForYear(year: number): Promise<number> {
+/** Atomically allocate the next display seq for a year (avoids MAX+1 races). */
+async function allocateOrderSeq(year: number): Promise<number> {
   const db = getDb();
   const res = await db.execute({
-    sql: `SELECT COALESCE(MAX(order_seq), 0) AS m FROM shop_orders WHERE order_year = ?`,
-    args: [year],
+    sql: `INSERT INTO order_seq_counters (order_year, next_seq)
+          VALUES (
+            ?,
+            (SELECT COALESCE(MAX(order_seq), 0) FROM shop_orders WHERE order_year = ?) + 1
+          )
+          ON CONFLICT(order_year) DO UPDATE SET next_seq =
+            max(
+              order_seq_counters.next_seq,
+              (SELECT COALESCE(MAX(order_seq), 0) FROM shop_orders WHERE order_year = excluded.order_year)
+            ) + 1
+          RETURNING next_seq`,
+    args: [year, year],
   });
-  return Number((res.rows[0] as { m?: number } | undefined)?.m || 0) + 1;
+  return Number((res.rows[0] as { next_seq?: number } | undefined)?.next_seq || 0);
+}
+
+function isUniqueViolation(err: unknown) {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /UNIQUE|unique|constraint/i.test(msg);
 }
 
 /** Warm-instance: skip after first successful pass (or when nothing to fix). */
@@ -200,7 +216,6 @@ export async function upsertShopOrder(input: ShopOrderInput): Promise<ShopOrder 
   const linesJson = JSON.stringify(input.lines || []);
   const created = String(input.created_at || "").trim();
   const year = yearFromOrderDate(created || new Date().toISOString());
-  const seq = await nextSeqForYear(year);
 
   const paidAt =
     input.paid_at === null
@@ -211,70 +226,101 @@ export async function upsertShopOrder(input: ShopOrderInput): Promise<ShopOrder 
           ? created || new Date().toISOString()
           : null;
 
-  if (created) {
-    await db.execute({
-      sql: `INSERT INTO shop_orders (
-        id, external_id, source, status, order_year, order_seq,
-        customer_name, customer_email, customer_phone,
-        shipping_address, ship_country, ship_zip,
-        merchandise, shipping, total, currency,
-        lines_json, packlink_ref, notes, paid_at, created_at, updated_at
-      ) VALUES (?, ?, ?, 'nuovo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
-        id,
-        external,
-        input.source,
-        year,
-        seq,
-        String(input.customer_name || "").trim(),
-        String(input.customer_email || "").trim(),
-        String(input.customer_phone || "").trim(),
-        String(input.shipping_address || "").trim(),
-        String(input.ship_country || "").trim().toUpperCase(),
-        String(input.ship_zip || "").trim().toUpperCase(),
-        euro(input.merchandise),
-        euro(input.shipping),
-        euro(input.total),
-        String(input.currency || "EUR"),
-        linesJson,
-        String(input.packlink_ref || "").trim(),
-        String(input.notes || "").trim(),
-        paidAt,
-        created,
-        created,
-      ],
-    });
-  } else {
-    await db.execute({
-      sql: `INSERT INTO shop_orders (
-        id, external_id, source, status, order_year, order_seq,
-        customer_name, customer_email, customer_phone,
-        shipping_address, ship_country, ship_zip,
-        merchandise, shipping, total, currency,
-        lines_json, packlink_ref, notes, paid_at
-      ) VALUES (?, ?, ?, 'nuovo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
-        id,
-        external,
-        input.source,
-        year,
-        seq,
-        String(input.customer_name || "").trim(),
-        String(input.customer_email || "").trim(),
-        String(input.customer_phone || "").trim(),
-        String(input.shipping_address || "").trim(),
-        String(input.ship_country || "").trim().toUpperCase(),
-        String(input.ship_zip || "").trim().toUpperCase(),
-        euro(input.merchandise),
-        euro(input.shipping),
-        euro(input.total),
-        String(input.currency || "EUR"),
-        linesJson,
-        String(input.packlink_ref || "").trim(),
-        String(input.notes || "").trim(),
-        paidAt,
-      ],
-    });
+  const customerName = String(input.customer_name || "").trim();
+  const customerEmail = String(input.customer_email || "").trim();
+  const customerPhone = String(input.customer_phone || "").trim();
+  const shippingAddress = String(input.shipping_address || "").trim();
+  const shipCountry = String(input.ship_country || "").trim().toUpperCase();
+  const shipZip = String(input.ship_zip || "").trim().toUpperCase();
+  const packlinkRef = String(input.packlink_ref || "").trim();
+  const notes = String(input.notes || "").trim();
+  const currency = String(input.currency || "EUR");
+  const merch = euro(input.merchandise);
+  const ship = euro(input.shipping);
+  const total = euro(input.total);
+
+  let seq = 0;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    seq = await allocateOrderSeq(year);
+    try {
+      if (created) {
+        await db.execute({
+          sql: `INSERT INTO shop_orders (
+            id, external_id, source, status, order_year, order_seq,
+            customer_name, customer_email, customer_phone,
+            shipping_address, ship_country, ship_zip,
+            merchandise, shipping, total, currency,
+            lines_json, packlink_ref, notes, paid_at, created_at, updated_at
+          ) VALUES (?, ?, ?, 'nuovo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            id,
+            external,
+            input.source,
+            year,
+            seq,
+            customerName,
+            customerEmail,
+            customerPhone,
+            shippingAddress,
+            shipCountry,
+            shipZip,
+            merch,
+            ship,
+            total,
+            currency,
+            linesJson,
+            packlinkRef,
+            notes,
+            paidAt,
+            created,
+            created,
+          ],
+        });
+      } else {
+        await db.execute({
+          sql: `INSERT INTO shop_orders (
+            id, external_id, source, status, order_year, order_seq,
+            customer_name, customer_email, customer_phone,
+            shipping_address, ship_country, ship_zip,
+            merchandise, shipping, total, currency,
+            lines_json, packlink_ref, notes, paid_at
+          ) VALUES (?, ?, ?, 'nuovo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            id,
+            external,
+            input.source,
+            year,
+            seq,
+            customerName,
+            customerEmail,
+            customerPhone,
+            shippingAddress,
+            shipCountry,
+            shipZip,
+            merch,
+            ship,
+            total,
+            currency,
+            linesJson,
+            packlinkRef,
+            notes,
+            paidAt,
+          ],
+        });
+      }
+      break;
+    } catch (err) {
+      // external_id clash = idempotent retry elsewhere; year/seq clash = allocate again.
+      if (isUniqueViolation(err) && attempt < 7) {
+        const again = await db.execute({
+          sql: `SELECT * FROM shop_orders WHERE external_id = ? LIMIT 1`,
+          args: [external],
+        });
+        if (again.rows[0]) return mapRow(again.rows[0] as Record<string, unknown>);
+        continue;
+      }
+      throw err;
+    }
   }
 
   const saved = await getShopOrder(id);
@@ -399,7 +445,8 @@ export async function applyOrderStockOnce(order: ShopOrder): Promise<{ ok: boole
     const claim = await claimOrResumeLedger(order.external_id, stockLines, {
       expectedTotal: order.total.toFixed(2),
     });
-    if (claim.action === "skip" && claim.ledger.stockComplete) {
+    // done + releasedAt is reclaimed above — only skip when stock still held.
+    if (claim.action === "skip" && claim.ledger.stockComplete && !claim.ledger.releasedAt) {
       return { ok: true, note: "already decremented" };
     }
     if (claim.action === "skip") {

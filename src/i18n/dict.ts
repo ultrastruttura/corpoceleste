@@ -37,6 +37,11 @@ const it = {
     cookies: "Cookie",
     account: "Area",
   },
+  newsletterPopup: {
+    title: "Iscriviti alla newsletter!",
+    body: "NIENTE SPAM, promesso — solo aggiornamenti sui nuovi drop!",
+    close: "Chiudi",
+  },
   shop: {
     soldOut: "Esaurite",
     soldBadge: "Esaurito",
@@ -176,7 +181,6 @@ const it = {
     notes: "Note",
     send: "Invia",
     subscribe: "Iscriviti",
-    newsletterEmail: "Email newsletter",
     privacy: "informativa privacy",
     privacyCheck: (privacy: string) => `Ho letto l’${privacy}.`,
     newsletterCheck: (privacy: string) =>
@@ -187,10 +191,7 @@ const it = {
   },
   contact: {
     title: "Contatti",
-    previousShop: "Shop precedente, 2012–2019.",
-    paintings: "Pittura e progetti paralleli di Andrea Baldelli.",
     linksTitle: "Contatti e social",
-    pastTitle: "Vecchi progetti",
     photoAlt: (name: string) =>
       `${name}, serigrafo Corpoceleste — studio di serigrafia artistica e maglie stampate a mano a Bergamo`,
   },
@@ -289,7 +290,7 @@ const it = {
     bankWithRef: (ref: string) =>
       `Il tuo ordine è il numero ${ref}. Controlla la email: IBAN, importo e causale. Scrivi ${ref} nella causale quando fai il bonifico. L’ordine si conclude quando arriva il pagamento.`,
     paypal:
-      "Se PayPal ha confermato il pagamento, ti scrivo per la spedizione. Questa pagina da sola non è una ricevuta.",
+      "Grazie per l’ordine: se il sistema di pagamento che hai scelto conferma la transazione, riceverai a breve una email di conferma.",
     withdrawal:
       "Recesso registrato. Ricevi via email l’avviso di ricevimento con contenuto, data e ora; poi ti scrivo come rimandare indietro l’articolo.",
   },
@@ -545,6 +546,11 @@ const en: typeof it = {
     cookies: "Cookies",
     account: "Account",
   },
+  newsletterPopup: {
+    title: "Sign up to our newsletter!",
+    body: "NO SPAM, I promise — just updates on new drops!",
+    close: "Close",
+  },
   shop: {
     soldOut: "Sold out",
     soldBadge: "Sold out",
@@ -682,7 +688,6 @@ const en: typeof it = {
     notes: "Notes",
     send: "Send",
     subscribe: "Subscribe",
-    newsletterEmail: "Newsletter email",
     privacy: "privacy notice",
     privacyCheck: (privacy: string) => `I have read the ${privacy}.`,
     newsletterCheck: (privacy: string) =>
@@ -693,10 +698,7 @@ const en: typeof it = {
   },
   contact: {
     title: "Contact",
-    previousShop: "Previous shop, 2012–2019.",
-    paintings: "Painting and parallel projects by Andrea Baldelli.",
     linksTitle: "Contact and social",
-    pastTitle: "Past projects",
     photoAlt: (name: string) =>
       `${name}, Corpoceleste screen printer — artist screen-printing studio and hand-printed shirts in Bergamo`,
   },
@@ -795,7 +797,7 @@ const en: typeof it = {
     bankWithRef: (ref: string) =>
       `Your order number is ${ref}. Check your email: IBAN, amount and payment reference. Write ${ref} in the payment reference when you transfer. The order stands when payment arrives.`,
     paypal:
-      "If PayPal confirmed the payment, I’ll write about shipping. This page alone is not a receipt.",
+      "Thank you for your order: if the payment method you chose confirms the transaction, you’ll receive a confirmation email shortly.",
     withdrawal:
       "Withdrawal registered. You’ll get an acknowledgement by email with its content, date and time; then I’ll write about sending the item back.",
   },
@@ -1051,6 +1053,11 @@ const de: typeof it = {
     cookies: "Cookies",
     account: "Konto",
   },
+  newsletterPopup: {
+    title: "Melde dich für den Newsletter an!",
+    body: "KEIN SPAM, versprochen — nur Updates zu neuen Drops!",
+    close: "Schließen",
+  },
   shop: {
     soldOut: "Ausverkauft",
     soldBadge: "Ausverkauft",
@@ -1188,7 +1195,6 @@ const de: typeof it = {
     notes: "Anmerkungen",
     send: "Senden",
     subscribe: "Abonnieren",
-    newsletterEmail: "E-Mail für den Newsletter",
     privacy: "Datenschutzhinweise",
     privacyCheck: (privacy: string) => `Ich habe die ${privacy} gelesen.`,
     newsletterCheck: (privacy: string) =>
@@ -1199,10 +1205,7 @@ const de: typeof it = {
   },
   contact: {
     title: "Kontakt",
-    previousShop: "Vorheriger Shop, 2012–2019.",
-    paintings: "Malerei und parallele Projekte von Andrea Baldelli.",
     linksTitle: "Kontakt und Social",
-    pastTitle: "Frühere Projekte",
     photoAlt: (name: string) =>
       `${name}, Siebdrucker Corpoceleste — Atelier für künstlerischen Siebdruck und handgedruckte Shirts in Bergamo`,
   },
@@ -1301,7 +1304,7 @@ const de: typeof it = {
     bankWithRef: (ref: string) =>
       `Deine Bestellnummer ist ${ref}. Prüfe die E-Mail: IBAN, Betrag und Verwendungszweck. Schreib ${ref} in den Verwendungszweck der Überweisung. Die Bestellung kommt mit Zahlungseingang zustande.`,
     paypal:
-      "Wenn PayPal die Zahlung bestätigt hat, schreibe ich zum Versand. Diese Seite allein ist keine Quittung.",
+      "Danke für deine Bestellung: wenn das von dir gewählte Zahlungssystem die Transaktion bestätigt, erhältst du in Kürze eine Bestätigungs-E-Mail.",
     withdrawal:
       "Widerruf erfasst. Du erhältst per E-Mail eine Empfangsbestätigung mit Inhalt, Datum und Uhrzeit; danach schreibe ich zur Rücksendung.",
   },

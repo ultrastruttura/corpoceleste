@@ -153,16 +153,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!orderId || !/^[A-Z0-9_-]+$/i.test(orderId)) {
         return json(res, 400, { error: "Missing orderId" });
       }
+      let st = "";
       try {
         const existing = await fetchPayPalOrder(orderId);
-        const st = String(existing.status || "").toUpperCase();
+        st = String(existing.status || "").toUpperCase();
         if (paypalOrderIsCaptured(existing) || st === "COMPLETED" || st === "APPROVED") {
           // Payment in flight or done — never restore stock here.
           return json(res, 200, { ok: true, skipped: true, status: st || "protected" });
         }
       } catch (err) {
+        // Fail closed: unknown PayPal status → do not restore stock.
         console.warn("paypal-create-order abandon lookup", err);
-        // Still try hold release if PayPal GET fails (orphan CREATED hold).
+        return json(res, 503, { error: "Could not verify order status" });
       }
       try {
         await abandonPaypalCheckoutOrderHold(orderId);
@@ -170,7 +172,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         console.error("paypal-create-order abandon hold", err);
         return json(res, 502, { error: "Abandon failed" });
       }
-      return json(res, 200, { ok: true });
+      return json(res, 200, { ok: true, status: st || "abandoned" });
     }
 
     const limited = await abuseLimit(req, "paypal-create", 15, 15 * 60);

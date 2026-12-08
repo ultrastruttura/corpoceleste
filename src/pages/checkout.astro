@@ -1178,9 +1178,10 @@ const shipCountries = SHIP_COUNTRIES.map((code) => ({
                 });
 
                 if (decision.complete === "success") {
-                  session.completePayment(sessionClass.STATUS_SUCCESS);
+                  // Money secured before UI complete — never abandon if completePayment throws.
                   paymentCompleted = true;
                   pendingOrderId = null;
+                  session.completePayment(sessionClass.STATUS_SUCCESS);
                   saveOrderSnapshot(shippingAmount());
                   clearCart();
                   location.href = `${base}${prefix}grazie/?from=paypal`;

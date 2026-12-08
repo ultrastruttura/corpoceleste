@@ -25,9 +25,7 @@ for (const a of listed) {
 
 <Base title={`${copy.artists.title} — Corpoceleste`}>
   <div class="wrap page-pad">
-    <header class="page-hero">
-      <h1>{copy.artists.title}</h1>
-    </header>
+    <h1 class="visually-hidden">{copy.artists.title}</h1>
     {
       listed.length === 0 ? (
         <p class="lede artist-directory--closed">{copy.artists.closed}</p>

@@ -13,6 +13,8 @@ const copy = t(locale);
 const formAction = publicFormAction(siteSettings.shopEmail);
 const name = siteSettings.andreaName || "Andrea Baldelli";
 const email = siteSettings.shopEmail || site.email;
+const igHandle =
+  site.instagram.replace(/\/+$/, "").split("/").filter(Boolean).pop() || "cccorpocelesteee";
 const contactDesc = metaSnippet(
   locale === "en"
     ? `${name}, Corpoceleste screen printer in Nembro / Bergamo. Write to ${email} for editions, shirts and workshops.`
@@ -45,90 +47,55 @@ const crumbs = breadcrumbJsonLd(Astro.site, [
         decoding="async"
       />
 
-      <div class="page-intro__copy contact-meta">
-        <a
-          class="contact-meta__ig"
-          href={site.instagram}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"></rect>
-            <circle cx="12" cy="12" r="4"></circle>
-            <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle>
-          </svg>
-          Instagram
-        </a>
-        <a class="contact-meta__email" href={`mailto:${email}`}>{email}</a>
-        <div class="contact-meta__newsletter">
-          <p class="page-intro__title">{copy.privacy.newsletter}</p>
-          <form class="newsletter-form newsletter-form--block" action={formAction} method="POST">
-            <input type="hidden" name="_subject" value="Newsletter Corpoceleste" />
-            <input type="hidden" name="_next" data-next-grazie="newsletter" />
-            <input type="hidden" name="locale" value={locale} />
-            <FormHoney />
-            <div class="newsletter-row">
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder={copy.forms.email}
-                aria-label={copy.forms.newsletterEmail}
-              />
-              <button type="submit" disabled>{copy.forms.subscribe}</button>
-            </div>
-            <PrivacyCheck id="ct-nl-privacy" newsletter />
-          </form>
+      <div class="contact-panel">
+        <div class="contact-lines">
+          <div class="contact-lines__row">
+            <span class="contact-lines__label">Mail:</span>
+            <a href={`mailto:${email}`}>{email}</a>
+          </div>
+          <div class="contact-lines__row">
+            <span class="contact-lines__label">IG:</span>
+            <a href={site.instagram} rel="noopener noreferrer" target="_blank">@{igHandle}</a>
+          </div>
         </div>
+
+        <form class="form contact-form" action={formAction} method="POST">
+          <input type="hidden" name="_subject" value="Contatto dal sito Corpoceleste" />
+          <input type="hidden" name="_next" data-next-grazie="contatto" />
+          <FormHoney />
+          <div>
+            <label for="ct-name">{copy.forms.name}</label>
+            <input id="ct-name" name="nome" autocomplete="name" required />
+          </div>
+          <div>
+            <label for="ct-email">{copy.forms.email}</label>
+            <input id="ct-email" type="email" name="email" autocomplete="email" required />
+          </div>
+          <div>
+            <label for="ct-msg">{copy.forms.message}</label>
+            <textarea id="ct-msg" name="messaggio" required></textarea>
+          </div>
+          <PrivacyCheck id="ct-privacy" />
+          <button class="btn" type="submit">{copy.forms.send}</button>
+        </form>
       </div>
 
-      <form class="form contact-form" action={formAction} method="POST">
-        <input type="hidden" name="_subject" value="Contatto dal sito Corpoceleste" />
-        <input type="hidden" name="_next" data-next-grazie="contatto" />
-        <FormHoney />
-        <div>
-          <label for="ct-name">{copy.forms.name}</label>
-          <input id="ct-name" name="nome" autocomplete="name" required />
-        </div>
-        <div>
-          <label for="ct-email">{copy.forms.email}</label>
-          <input id="ct-email" type="email" name="email" autocomplete="email" required />
-        </div>
-        <div>
-          <label for="ct-msg">{copy.forms.message}</label>
-          <textarea id="ct-msg" name="messaggio" required></textarea>
-        </div>
-        <PrivacyCheck id="ct-privacy" />
-        <button class="btn" type="submit">{copy.forms.send}</button>
-      </form>
-
       <aside class="contact-aside">
-        <ul>
-          <li>
-            <a href={site.ultrastruttura} rel="noopener noreferrer" target="_blank">ultrastruttura.com</a>
-          </li>
-        </ul>
-
         <ul class="contact-aside__past">
           <li>
-            Archivio CORPOC (2011–2019) —
-            <a href={site.corpoc} rel="noopener noreferrer" target="_blank">sito storico</a>
-            · progetto attuale
-            <a href={pageUrl(locale)}>{site.name}</a>
+            <a href={site.corpoc} rel="noopener noreferrer" target="_blank">CORPOC (2011–2019)</a>
           </li>
           {
             site.satellite && (
               <li>
-                Satellite Press —
-                <a href={site.satellite} rel="noopener noreferrer" target="_blank">Instagram</a>
+                <a href={site.satellite} rel="noopener noreferrer" target="_blank">Satellite Press</a>
               </li>
             )
           }
           {
             site.tddDiscogs && (
               <li>
-                TDD —
-                <a href={site.tddDiscogs} rel="noopener noreferrer" target="_blank">Discogs</a>
+                <a href={site.tddDiscogs} rel="noopener noreferrer" target="_blank">TDD</a>
               </li>
             )
           }

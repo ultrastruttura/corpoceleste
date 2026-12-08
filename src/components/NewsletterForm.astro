@@ -1,0 +1,35 @@
+---
+import PrivacyCheck from "./PrivacyCheck.astro";
+import FormHoney from "./FormHoney.astro";
+import { publicFormAction } from "../data/site";
+import { siteSettings } from "../data/settings";
+import { currentLocale, t } from "../i18n";
+
+type Props = { idPrefix: string };
+const { idPrefix } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const copy = t(locale);
+const formAction = publicFormAction(siteSettings.shopEmail);
+const emailId = `${idPrefix}-email`;
+const privacyId = `${idPrefix}-privacy`;
+---
+
+<form class="newsletter-form" action={formAction} method="POST">
+  <input type="hidden" name="_subject" value="Newsletter Corpoceleste" />
+  <input type="hidden" name="_next" data-next-grazie="newsletter" />
+  <input type="hidden" name="locale" value={locale} />
+  <FormHoney />
+  <div class="newsletter-row">
+    <label class="visually-hidden" for={emailId}>{copy.forms.email}</label>
+    <input
+      id={emailId}
+      type="email"
+      name="email"
+      autocomplete="email"
+      required
+      placeholder={copy.forms.email}
+    />
+    <button type="submit" disabled>{copy.footer.subscribe}</button>
+  </div>
+  <PrivacyCheck id={privacyId} newsletter />
+</form>

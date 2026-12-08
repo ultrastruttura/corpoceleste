@@ -1,0 +1,29 @@
+---
+import NewsletterForm from "./NewsletterForm.astro";
+import { currentLocale, t } from "../i18n";
+
+const locale = currentLocale(Astro.currentLocale);
+const copy = t(locale);
+---
+
+<div class="nl-popup-bg" data-nl-popup-bg hidden></div>
+<div
+  class="nl-popup"
+  data-nl-popup
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="nl-popup-title"
+  hidden
+>
+  <button
+    type="button"
+    class="nl-popup__close icon-btn"
+    data-nl-popup-close
+    aria-label={copy.newsletterPopup.close}
+  >
+    ✕
+  </button>
+  <p id="nl-popup-title" class="nl-popup__title">{copy.newsletterPopup.title}</p>
+  <p class="nl-popup__body">{copy.newsletterPopup.body}</p>
+  <NewsletterForm idPrefix="nl-pop" />
+</div>
