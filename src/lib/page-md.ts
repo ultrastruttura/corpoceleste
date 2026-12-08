@@ -95,12 +95,9 @@ export function buildContattiMd(locale: Locale) {
     "",
     `## ${dict.contact.linksTitle}`,
     "",
-    dict.contact.previousShop
-      ? `- CORPOC (2012–2019): ${site.corpoc || "https://ccoorrppoocc.wordpress.com/"} — ${dict.contact.previousShop}`
-      : "",
-    dict.contact.paintings && site.ultrastruttura
-      ? `- ${dict.contact.paintings}: ${site.ultrastruttura}`
-      : "",
+    site.corpoc ? `- CORPOC (2011–2019): ${site.corpoc}` : "",
+    site.satellite ? `- Satellite Press: ${site.satellite}` : "",
+    site.tddDiscogs ? `- TDD: ${site.tddDiscogs}` : "",
     "",
   ]
     .filter((l) => l !== "")

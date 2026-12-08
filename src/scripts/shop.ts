@@ -161,6 +161,82 @@ function whenIdle(fn: () => void) {
   }
 }
 
+const NL_POPUP_KEY = "cc-nl-popup-dismissed";
+const NL_POPUP_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const NL_POPUP_DELAY_MS = 8000;
+
+function dismissNewsletterPopup() {
+  try {
+    localStorage.setItem(NL_POPUP_KEY, String(Date.now()));
+  } catch {
+    /* private mode / blocked storage */
+  }
+}
+
+function newsletterPopupWasDismissed() {
+  try {
+    const raw = localStorage.getItem(NL_POPUP_KEY);
+    if (!raw) return false;
+    const at = Number(raw);
+    if (!Number.isFinite(at)) return true;
+    return Date.now() - at < NL_POPUP_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function bindNewsletterPopup() {
+  const popup = document.querySelector<HTMLElement>("[data-nl-popup]");
+  const bg = document.querySelector<HTMLElement>("[data-nl-popup-bg]");
+  if (!popup || !bg || newsletterPopupWasDismissed()) return;
+
+  const form = popup.querySelector<HTMLFormElement>(".newsletter-form");
+  let open = false;
+
+  const close = () => {
+    if (!open) return;
+    open = false;
+    popup.hidden = true;
+    bg.hidden = true;
+    dismissNewsletterPopup();
+  };
+
+  let waitingOnDrawer = false;
+  const show = () => {
+    if (open || newsletterPopupWasDismissed()) return;
+    const drawer = document.querySelector<HTMLElement>("[data-cart-drawer]");
+    if (drawer?.classList.contains("is-open")) {
+      if (waitingOnDrawer) return;
+      waitingOnDrawer = true;
+      const mo = new MutationObserver(() => {
+        if (drawer.classList.contains("is-open")) return;
+        mo.disconnect();
+        waitingOnDrawer = false;
+        show();
+      });
+      mo.observe(drawer, { attributes: true, attributeFilter: ["class"] });
+      return;
+    }
+    open = true;
+    bg.hidden = false;
+    popup.hidden = false;
+    popup.querySelector<HTMLButtonElement>("[data-nl-popup-close]")?.focus();
+  };
+
+  bg.addEventListener("click", close);
+  popup.querySelectorAll("[data-nl-popup-close]").forEach((btn) => {
+    btn.addEventListener("click", close);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && open) close();
+  });
+  form?.addEventListener("submit", () => {
+    dismissNewsletterPopup();
+  });
+
+  window.setTimeout(show, NL_POPUP_DELAY_MS);
+}
+
 function bind() {
   hydrateCatalog();
   bindNav();
@@ -182,6 +258,8 @@ function bind() {
     const prefix = document.documentElement.dataset.localePrefix || "";
     node.value = `${location.origin}${base}${prefix}grazie/?from=${encodeURIComponent(from)}`;
   });
+
+  bindNewsletterPopup();
 
   document.querySelectorAll<HTMLFormElement>("[data-add-form]").forEach((form) => {
     form.addEventListener("submit", (e) => {

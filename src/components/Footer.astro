@@ -1,36 +1,18 @@
 ---
 import { commerce } from "../data/commerce";
-import { publicFormAction, site } from "../data/site";
-import { siteSettings } from "../data/settings";
-import PrivacyCheck from "./PrivacyCheck.astro";
-import FormHoney from "./FormHoney.astro";
+import { site } from "../data/site";
+import NewsletterForm from "./NewsletterForm.astro";
 import { currentLocale, pageUrl, t } from "../i18n";
 
 const locale = currentLocale(Astro.currentLocale);
 const copy = t(locale);
-const formAction = publicFormAction(siteSettings.shopEmail);
 ---
 
 <footer class="footer">
   <div class="wrap footer-grid">
     <div>
       <h2>Newsletter</h2>
-      <form
-        class="newsletter-form"
-        action={formAction}
-        method="POST"
-      >
-        <input type="hidden" name="_subject" value="Newsletter Corpoceleste" />
-        <input type="hidden" name="_next" data-next-grazie="newsletter" />
-        <input type="hidden" name="locale" value={locale} />
-        <FormHoney />
-        <div class="newsletter-row">
-          <label class="visually-hidden" for="nl-email">{copy.forms.email}</label>
-          <input id="nl-email" type="email" name="email" autocomplete="email" required placeholder={copy.forms.email} />
-          <button type="submit" disabled>{copy.footer.subscribe}</button>
-        </div>
-        <PrivacyCheck id="nl-privacy" newsletter />
-      </form>
+      <NewsletterForm idPrefix="nl" />
     </div>
     <div>
       <h3>{copy.footer.studio}</h3>

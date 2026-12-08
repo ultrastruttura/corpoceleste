@@ -21,13 +21,32 @@ const cover = works[0]?.print;
 ---
 
 <Base title={`${artist.name} — Corpoceleste`} description={description} image={cover}>
-  <div class="wrap page-main">
-    <header class="page-hero">
-      <p class="card-artist"><a href={pageUrl(locale, "artisti/")}>{copy.artists.title}</a></p>
+  <div class="wrap page-main artist-page">
+    <header class="artist-page__header">
+      <p class="artist-page__crumb">
+        <a href={pageUrl(locale, "artisti/")}>{copy.artists.title}</a>
+      </p>
       <h1>{artist.name}</h1>
       {
-        bio &&
-          bio.split(/\n\n+/).map((para) => <p class="lede">{para}</p>)
+        bio && (
+          <div class="artist-page__bio">
+            {bio.split(/\n\n+/).map((para) => (
+              <p>{para}</p>
+            ))}
+          </div>
+        )
+      }
+      {
+        artist.instagram && (
+          <a
+            class="artist-page__ig"
+            href={artist.instagram}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Instagram
+          </a>
+        )
       }
     </header>
     <ProductGrid products={works} />

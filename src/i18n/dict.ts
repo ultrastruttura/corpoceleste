@@ -37,6 +37,11 @@ const it = {
     cookies: "Cookie",
     account: "Area",
   },
+  newsletterPopup: {
+    title: "Iscriviti alla newsletter!",
+    body: "NIENTE SPAM, promesso — solo aggiornamenti sui nuovi drop!",
+    close: "Chiudi",
+  },
   shop: {
     soldOut: "Esaurite",
     soldBadge: "Esaurito",
@@ -289,7 +294,7 @@ const it = {
     bankWithRef: (ref: string) =>
       `Il tuo ordine è il numero ${ref}. Controlla la email: IBAN, importo e causale. Scrivi ${ref} nella causale quando fai il bonifico. L’ordine si conclude quando arriva il pagamento.`,
     paypal:
-      "Se PayPal ha confermato il pagamento, ti scrivo per la spedizione. Questa pagina da sola non è una ricevuta.",
+      "Grazie per l’ordine: se il sistema di pagamento che hai scelto conferma la transazione, riceverai a breve una email di conferma.",
     withdrawal:
       "Recesso registrato. Ricevi via email l’avviso di ricevimento con contenuto, data e ora; poi ti scrivo come rimandare indietro l’articolo.",
   },
@@ -545,6 +550,11 @@ const en: typeof it = {
     cookies: "Cookies",
     account: "Account",
   },
+  newsletterPopup: {
+    title: "Sign up to our newsletter!",
+    body: "NO SPAM, I promise — just updates on new drops!",
+    close: "Close",
+  },
   shop: {
     soldOut: "Sold out",
     soldBadge: "Sold out",
@@ -795,7 +805,7 @@ const en: typeof it = {
     bankWithRef: (ref: string) =>
       `Your order number is ${ref}. Check your email: IBAN, amount and payment reference. Write ${ref} in the payment reference when you transfer. The order stands when payment arrives.`,
     paypal:
-      "If PayPal confirmed the payment, I’ll write about shipping. This page alone is not a receipt.",
+      "Thank you for your order: if the payment method you chose confirms the transaction, you’ll receive a confirmation email shortly.",
     withdrawal:
       "Withdrawal registered. You’ll get an acknowledgement by email with its content, date and time; then I’ll write about sending the item back.",
   },
@@ -1051,6 +1061,11 @@ const de: typeof it = {
     cookies: "Cookies",
     account: "Konto",
   },
+  newsletterPopup: {
+    title: "Melde dich für den Newsletter an!",
+    body: "KEIN SPAM, versprochen — nur Updates zu neuen Drops!",
+    close: "Schließen",
+  },
   shop: {
     soldOut: "Ausverkauft",
     soldBadge: "Ausverkauft",
@@ -1301,7 +1316,7 @@ const de: typeof it = {
     bankWithRef: (ref: string) =>
       `Deine Bestellnummer ist ${ref}. Prüfe die E-Mail: IBAN, Betrag und Verwendungszweck. Schreib ${ref} in den Verwendungszweck der Überweisung. Die Bestellung kommt mit Zahlungseingang zustande.`,
     paypal:
-      "Wenn PayPal die Zahlung bestätigt hat, schreibe ich zum Versand. Diese Seite allein ist keine Quittung.",
+      "Danke für deine Bestellung: wenn das von dir gewählte Zahlungssystem die Transaktion bestätigt, erhältst du in Kürze eine Bestätigungs-E-Mail.",
     withdrawal:
       "Widerruf erfasst. Du erhältst per E-Mail eine Empfangsbestätigung mit Inhalt, Datum und Uhrzeit; danach schreibe ich zur Rücksendung.",
   },

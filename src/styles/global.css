@@ -1030,7 +1030,7 @@ body.cart-open {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  max-width: 48ch;
+  max-width: none;
 }
 
 .page-intro__body > p {
@@ -1056,60 +1056,38 @@ body.cart-open {
   color: var(--muted);
 }
 
-.contact-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.75rem;
-  max-width: 28rem;
-}
-
-.contact-meta__ig {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.contact-meta__ig svg {
-  width: 1.15em;
-  height: 1.15em;
-  flex-shrink: 0;
-  display: block;
-}
-
-.contact-meta__ig:hover {
-  opacity: 0.55;
-  text-decoration: none;
-}
-
-.contact-meta__email {
-  margin: 0;
-  padding: 0;
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.contact-meta__email:hover {
-  opacity: 0.55;
-}
-
-.contact-meta__newsletter {
+.contact-panel {
+  min-width: 0;
   width: 100%;
-  margin-top: 1.25rem;
 }
 
-.contact-meta__newsletter .newsletter-form--block {
-  margin-bottom: 0;
+.contact-lines {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1.75rem;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.contact-lines__row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.contact-lines__label {
+  color: var(--muted);
+}
+
+.contact-lines a {
+  color: var(--ink);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.contact-lines a:hover {
+  text-decoration: underline;
 }
 
 
@@ -1599,6 +1577,10 @@ body.cart-open {
   margin-bottom: 0;
 }
 
+.news-feature .prose {
+  max-width: none;
+}
+
 @media (min-width: 800px) {
   .news-feature--split {
     grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
@@ -1759,6 +1741,54 @@ body.cart-open {
 .newsletter-row button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+.nl-popup-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(19, 19, 19, 0.4);
+}
+
+.nl-popup {
+  position: fixed;
+  z-index: 61;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.5rem 1.5rem 1.35rem;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  box-sizing: border-box;
+}
+
+.nl-popup__close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+}
+
+.nl-popup__title {
+  margin: 0 2rem 0.5rem 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.nl-popup__body {
+  margin: 0 0 1.15rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.nl-popup .newsletter-form {
+  max-width: none;
 }
 
 .footer-bar {
@@ -2059,9 +2089,11 @@ body.cart-open {
   padding-top: 16px;
 }
 
+/* Denser home catalog: more slots per row (incl. mobile). */
 .shop-home .grid {
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .shop-home-sold {
@@ -2082,24 +2114,50 @@ body.cart-open {
 }
 
 .shop-home .card-frame {
-  aspect-ratio: 0.92;
+  aspect-ratio: 1;
 }
 
 .shop-home .card-meta {
-  padding: 12px 2px 4px;
+  padding: 6px 1px 2px;
 }
 
 .shop-home .card-artist {
-  font-size: 16px;
+  font-size: 11px;
 }
 
 .shop-home .card-title {
-  font-size: 18px;
-  margin-bottom: 4px;
+  font-size: 13px;
+  margin-bottom: 2px;
+  line-height: 1.2;
 }
 
 .shop-home .card-price {
-  font-size: 16px;
+  font-size: 12px;
+}
+
+@media (max-width: 419px) {
+  .shop-home .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (min-width: 720px) {
+  .shop-home .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .shop-home .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .shop-home .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 899px) {
@@ -2108,14 +2166,7 @@ body.cart-open {
   }
 
   .shop-home .grid {
-    gap: 10px;
     margin-bottom: 24px;
-  }
-}
-
-@media (max-width: 419px) {
-  .shop-home .grid {
-    gap: 16px;
   }
 }
 
@@ -2213,6 +2264,67 @@ body:has(.site-announce) .shop-home-stage {
   border: 0;
   outline: none;
   background: var(--stage-ink);
+}
+
+.artist-page__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
+.artist-page__header > * {
+  margin: 0;
+}
+
+.artist-page__crumb {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.artist-page__crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.artist-page__crumb a:hover {
+  text-decoration: underline;
+}
+
+.artist-page__header h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.artist-page__bio {
+  width: 100%;
+  max-width: none;
+}
+
+.artist-page__bio p {
+  margin: 0 0 1em;
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: none;
+}
+
+.artist-page__bio p:last-child {
+  margin-bottom: 0;
+}
+
+.artist-page__ig {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.artist-page__ig:hover {
+  opacity: 0.55;
+  text-decoration: underline;
 }
 
 .artist-directory--closed {
@@ -2313,7 +2425,7 @@ body:has(.site-announce) .shop-home-stage {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  max-width: 48ch;
+  max-width: none;
 }
 
 .bio-body > p {
@@ -2404,7 +2516,7 @@ body:has(.site-announce) .shop-home-stage {
 
 .workshops-upcoming__lead {
   margin: 0 0 16px;
-  max-width: 48ch;
+  max-width: none;
   font-size: 15px;
   color: var(--muted);
 }
@@ -2413,7 +2525,7 @@ body:has(.site-announce) .shop-home-stage {
   list-style: none;
   margin: 12px 0 0;
   padding: 0;
-  max-width: 48ch;
+  max-width: none;
   font-size: 15px;
   color: var(--muted);
 }
@@ -2426,7 +2538,7 @@ body:has(.site-announce) .shop-home-stage {
   margin: 8px 0 0;
   font-size: 14px;
   color: var(--muted);
-  max-width: 48ch;
+  max-width: none;
 }
 
 .workshops-archive .section-head {
@@ -2451,51 +2563,33 @@ body:has(.site-announce) .shop-home-stage {
   .contact-board {
     grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
     gap: 40px 56px;
+    align-items: start;
   }
 
-  .contact-board > .form,
-  .contact-board > .contact-aside {
-    grid-column: span 1;
+  /* Q4 bottom-right; Q3 under the photo stays empty */
+  .contact-aside {
+    grid-column: 2;
   }
 }
 
 /* .contact-photo sizing shared with .page-intro__photo above */
 
 .contact-form {
-  max-width: 28rem;
-}
-
-.contact-aside h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.contact-aside h3,
-.contact-aside__label {
-  margin: 0 0 0.4rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.contact-aside p,
-.contact-aside ul {
-  margin: 0 0 0.65rem;
-  font-size: 14px;
-  color: var(--muted);
-  max-width: 42ch;
+  max-width: none;
+  width: 100%;
 }
 
 .contact-aside ul {
   list-style: none;
+  margin: 0;
   padding: 0;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: none;
 }
 
 .contact-aside__past {
-  margin-top: 1.75rem;
+  margin-top: 0;
 }
 
 .contact-aside li {
@@ -2503,7 +2597,12 @@ body:has(.site-announce) .shop-home-stage {
 }
 
 .contact-aside a {
+  color: inherit;
   text-decoration: underline;
+}
+
+.contact-aside a:hover {
+  color: var(--ink);
 }
 
 .page-pad {
