@@ -66,8 +66,8 @@ description:
     Der Handdruck bringt unvermeidliche Abweichungen zwischen den einzelnen Kleidungsstücken mit sich: Positionierung, Druckstärke und Farbauftrag können von Shirt zu Shirt leicht variieren. Diese Unterschiede sind keine Mängel, sondern das Kennzeichen von Handarbeit und machen jedes Teil zu einem Unikat.
     Die Fotos dienen lediglich der Veranschaulichung. Das tatsächliche Produkt kann geringfügige Farb- und Texturabweichungen gegenüber der Online-Darstellung aufweisen. Mit dem Kauf bestätigt der Kunde, über den handgefertigten und limitierten Charakter des Kleidungsstücks informiert zu sein, und akzeptiert die beschriebenen Abweichungen als integralen Bestandteil des Produktwerts. Solche Unterschiede stellen keinen Grund für Rückgabe, Widerruf oder Reklamation dar.
 seoDescription:
-  it: ''
-  en: ''
-  de: ''
+  it: 'Cynosura, t-shirt di Ultrastruttura serigrafata a mano con inchiostro all''acqua: bianco e gradiente rosso/nero, ogni stampa è unica. Edizione limitata.'
+  en: 'Cynosura, a t-shirt by Ultrastruttura, hand screen-printed with water-based ink: white plus a red/black gradient, every print unique. Limited edition.'
+  de: 'Cynosura, T-Shirt von Ultrastruttura, handgesiebdruckt mit Wasserfarbe: Weiß und Rot-Schwarz-Verlauf, jeder Druck ein Unikat. Limitierte Auflage'
 ---
 
