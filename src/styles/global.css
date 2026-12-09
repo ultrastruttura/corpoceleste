@@ -2150,12 +2150,6 @@ body.cart-open {
   }
 }
 
-@media (min-width: 1280px) {
-  .shop-home .grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 899px) {
   .shop-home {
     padding-top: 8px;
