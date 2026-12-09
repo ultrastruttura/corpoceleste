@@ -20,6 +20,11 @@ stockM: 7
 stockL: 7
 stockXL: 4
 stockXXL: 1
+images:
+  - /uploads/DSF5179-EDIT.jpg
+  - /uploads/DSF5172-EDIT.jpg
+  - /uploads/DSF5174-EDIT.jpg
+  - /uploads/DSF5175-EDIT.jpg
 description:
   it: |-
     Maglia 100% cotone 205gr, colore nero
