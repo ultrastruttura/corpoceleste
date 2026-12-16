@@ -16,9 +16,9 @@ sizes:
   - XL
   - XXL
 stockS: 10
-stockM: 16
+stockM: 15
 stockL: 15
-stockXL: 8
+stockXL: 7
 stockXXL: 0
 images:
   - /uploads/108-Esus-EDIT-(2).jpg
