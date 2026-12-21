@@ -13,7 +13,7 @@ vi.mock("../../server/live-catalog.js", () => ({
   listLiveCatalogProducts: mocks.listLiveCatalogProducts,
 }));
 
-import handler from "../../api/live-stock";
+import handler from "../../api/shipping-quote";
 
 function mockRes() {
   const res = {
@@ -58,7 +58,7 @@ describe("live-stock handler", () => {
 
   it("rejects non-GET", async () => {
     const res = mockRes();
-    await handler({ method: "POST", headers: {} } as never, res as never);
+    await handler({ method: "POST", query: { live_stock: "1" }, headers: {} } as never, res as never);
     expect(res.statusCode).toBe(405);
     expect(res.body).toEqual({ error: "Method not allowed" });
   });
@@ -68,6 +68,7 @@ describe("live-stock handler", () => {
     await handler(
       {
         method: "GET",
+        query: { live_stock: "1" },
         headers: { origin: "https://evil.example" },
       } as never,
       res as never,
@@ -82,6 +83,7 @@ describe("live-stock handler", () => {
     await handler(
       {
         method: "GET",
+        query: { live_stock: "1" },
         headers: { origin: "https://www.corpoceleste.eu" },
       } as never,
       res as never,

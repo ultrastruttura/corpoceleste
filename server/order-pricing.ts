@@ -14,6 +14,7 @@ import {
   sendcloudConfigured,
   type ShippingQuote,
 } from "./sendcloud.js";
+import { readShippingSurchargeEur } from "./portal/shop-settings.js";
 import type { OrderLine } from "./paypal.js";
 
 /** Server caps — client maxQty is UX only; APIs must enforce these. */
@@ -204,7 +205,15 @@ export async function priceOrderLines(
   }
 
   const packlink = selection.chosen;
-  const shipping = floorShippingEuro(packlink.price);
+  let surcharge = 0;
+  try {
+    surcharge = await readShippingSurchargeEur();
+  } catch (err) {
+    console.error("shipping surcharge", err);
+    return { ok: false, error: "Shipping quote failed: surcharge unavailable" };
+  }
+  // Floor the carrier rate first, then add the owner surcharge (7.00 + 2.00 → 9.00).
+  const shipping = Math.round((floorShippingEuro(packlink.price) + surcharge) * 100) / 100;
   const total = Math.round((merchandise + shipping) * 100) / 100;
   return {
     ok: true,

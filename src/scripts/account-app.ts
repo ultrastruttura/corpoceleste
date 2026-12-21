@@ -2125,6 +2125,54 @@ if (!root || !app) {
     );
     mount.append(identity);
 
+    const shipCard = el("section", "account-card");
+    shipCard.append(
+      el("h3", "", "Sovrapprezzo spedizione"),
+      el(
+        "p",
+        "account-lede",
+        "Si somma alla tariffa Sendcloud e il cliente vede solo il totale. Esempio: 7,00 + 2,00 = 9,00. Il ritiro a mano resta a 0. Imposta 0 per disattivarlo.",
+      ),
+    );
+    const shipForm = el("form", "account-stack-form");
+    shipForm.innerHTML = `
+      <label class="account-stack-form__field">
+        <span>Euro per ordine spedito</span>
+        <input type="number" name="shippingSurchargeEur" min="0" max="50" step="0.01" required />
+      </label>
+      <button class="account-action-form__btn" type="submit">Salva sovrapprezzo</button>
+      <p class="account-msg" data-msg hidden></p>
+    `;
+    const shipInput = shipForm.elements.namedItem("shippingSurchargeEur") as HTMLInputElement;
+    const shipMsg = shipForm.querySelector<HTMLElement>("[data-msg]")!;
+    void apiFetch(base, "orders?settings=1")
+      .then((data) => {
+        const n = Number((data as { shippingSurchargeEur?: number }).shippingSurchargeEur);
+        shipInput.value = Number.isFinite(n) ? n.toFixed(2) : "0.00";
+      })
+      .catch((err) => {
+        shipMsg.hidden = false;
+        setMsg(shipMsg, err instanceof Error ? err.message : "Sovrapprezzo non letto");
+      });
+    shipForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      shipMsg.hidden = false;
+      shipMsg.textContent = "…";
+      try {
+        const data = (await apiFetch(base, "orders?settings=1", {
+          method: "PATCH",
+          body: JSON.stringify({ shippingSurchargeEur: shipInput.value }),
+        })) as { shippingSurchargeEur?: number };
+        const n = Number(data.shippingSurchargeEur);
+        if (Number.isFinite(n)) shipInput.value = n.toFixed(2);
+        setMsg(shipMsg, "Sovrapprezzo salvato. Vale dal prossimo preventivo in checkout.");
+      } catch (err) {
+        setMsg(shipMsg, err instanceof Error ? err.message : "Errore");
+      }
+    });
+    shipCard.append(shipForm);
+    mount.append(shipCard);
+
     const inviteCard = el("section", "account-card");
     inviteCard.append(el("h3", "", "Invita artista"));
     inviteCard.append(
