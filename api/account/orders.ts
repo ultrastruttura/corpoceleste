@@ -13,6 +13,15 @@ import {
   type ShopOrderStatus,
 } from "../../server/portal/orders.js";
 import { cors, json, readJson, requireUser } from "../../server/portal/http.js";
+import {
+  readShippingSurchargeEur,
+  writeShippingSurchargeEur,
+} from "../../server/portal/shop-settings.js";
+
+function wantsSettings(req: VercelRequest) {
+  const v = req.query.settings;
+  return v === "1" || v === "true" || (Array.isArray(v) && (v[0] === "1" || v[0] === "true"));
+}
 
 async function sendShippedCustomerMail(order: ShopOrder): Promise<{ ok: boolean; error?: string }> {
   const to = String(order.customer_email || "").trim();
@@ -109,6 +118,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (req.method === "GET") {
+      if (wantsSettings(req)) {
+        return json(res, 200, { shippingSurchargeEur: await readShippingSurchargeEur() });
+      }
       const id = typeof req.query.id === "string" ? req.query.id : "";
       const pdf = req.query.pdf === "1" || req.query.pdf === "true";
       const csv = req.query.csv === "1" || req.query.csv === "true";
@@ -155,7 +167,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         id?: string;
         status?: ShopOrderStatus;
         paid?: boolean;
+        shippingSurchargeEur?: unknown;
       }>(req);
+      if (wantsSettings(req)) {
+        try {
+          const shippingSurchargeEur = await writeShippingSurchargeEur(body.shippingSurchargeEur);
+          return json(res, 200, { shippingSurchargeEur });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Sovrapprezzo non salvato";
+          const status = message.includes("non valido") ? 400 : 503;
+          return json(res, status, { error: message });
+        }
+      }
       if (!body.id) return json(res, 400, { error: "id required" });
 
       if (body.paid === true) {

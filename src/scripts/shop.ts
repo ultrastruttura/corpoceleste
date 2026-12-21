@@ -163,7 +163,7 @@ function whenIdle(fn: () => void) {
 
 const NL_POPUP_KEY = "cc-nl-popup-dismissed";
 const NL_POPUP_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const NL_POPUP_DELAY_MS = 8000;
+const NL_POPUP_DELAY_MS = 3000;
 
 function dismissNewsletterPopup() {
   try {

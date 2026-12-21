@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const loadCatalogProduct = vi.fn();
 const quoteShipping = vi.fn();
 const sendcloudConfigured = vi.fn(() => true);
+const readShippingSurchargeEur = vi.fn(async () => 0);
 
 vi.mock("../../server/catalog.js", () => ({
   loadCatalogProduct: (...args: unknown[]) => loadCatalogProduct(...args),
@@ -15,6 +16,10 @@ vi.mock("../../server/sendcloud.js", () => ({
     { width: 35, height: 25, length: 8, weight: Math.max(0.1, 0.4 * qty) },
   ],
   quoteShipping: (...args: unknown[]) => quoteShipping(...args),
+}));
+
+vi.mock("../../server/portal/shop-settings.js", () => ({
+  readShippingSurchargeEur: () => readShippingSurchargeEur(),
 }));
 
 import { priceOrderLines } from "../../server/order-pricing";
@@ -39,6 +44,8 @@ describe("priceOrderLines", () => {
     quoteShipping.mockReset();
     sendcloudConfigured.mockReset();
     sendcloudConfigured.mockReturnValue(true);
+    readShippingSurchargeEur.mockReset();
+    readShippingSurchargeEur.mockResolvedValue(0);
   });
 
   it("prices merchandise and floors shipping from Sendcloud", async () => {
@@ -73,8 +80,33 @@ describe("priceOrderLines", () => {
     expect(quoteShipping).toHaveBeenCalledOnce();
   });
 
+  it("adds the owner surcharge after flooring the Sendcloud rate", async () => {
+    loadCatalogProduct.mockResolvedValue(product());
+    readShippingSurchargeEur.mockResolvedValue(2);
+    quoteShipping.mockResolvedValue({
+      chosen: {
+        serviceId: "poste:std",
+        price: 7,
+        currency: "EUR",
+        carrier: "Poste",
+        serviceName: "Standard",
+        firstMile: "pickup",
+      },
+      cheapestPickup: null,
+      cheapestDropoff: null,
+    });
+
+    const priced = await priceOrderLines([{ id: "tee", size: "M", qty: 1 }], dest);
+    expect(priced.ok).toBe(true);
+    if (priced.ok === false) return;
+    expect(priced.order.shipping).toBe(9);
+    expect(priced.order.total).toBe(54);
+    expect(priced.order.packlink.price).toBe(9);
+  });
+
   it("forces shipping 0 for hand pickup", async () => {
     loadCatalogProduct.mockResolvedValue(product());
+    readShippingSurchargeEur.mockResolvedValue(2);
     const priced = await priceOrderLines([{ id: "tee", size: "M", qty: 1 }], dest, {
       delivery: "pickup",
     });
