@@ -50,7 +50,7 @@ jobs:
           PLAYWRIGHT_ALL_BROWSERS: "1"
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nightly-playwright-report
           path: |
