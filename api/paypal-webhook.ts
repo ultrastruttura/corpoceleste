@@ -12,13 +12,19 @@ import { notifyOrder } from "../server/notify-shop.js";
 import { customerOrderText, localeForCountry } from "../server/customer-mail.js";
 import { loadShopIdentity } from "../server/shop-identity.js";
 import { formatCustomerOrderLines, formatShopOrderEmail } from "../server/stock-patch.js";
-import { parseOrderLines } from "../src/lib/paypal-lines.js";
+import { parseOrderLines, parseSku } from "../src/lib/paypal-lines.js";
 import {
   money,
   parseShipDest,
   paymentCoversExpected,
   priceOrderLines,
+  shipZoneFromCountry,
+  type PricedOrder,
 } from "../server/order-pricing.js";
+import {
+  PICKUP_BERGAMO,
+  PICKUP_BERGAMO_SERVICE_ID,
+} from "../src/lib/pickup.js";
 import {
   createIncomingOrder,
   normalizeZip,
@@ -119,6 +125,10 @@ async function ensureSendcloudShipment(opts: {
     };
   }
 
+  if (!String(opts.priced.packlink.serviceId || "").trim()) {
+    return { packlinkError: "Shipping quote unavailable after payment" };
+  }
+
   if (!sendcloudConfigured()) {
     return { packlinkError: "SENDCLOUD_PUBLIC_KEY / SENDCLOUD_SECRET_KEY missing" };
   }
@@ -197,7 +207,7 @@ async function ensureSendcloudShipment(opts: {
 /**
  * PayPal → Vercel webhook.
  * Event: PAYMENT.CAPTURE.COMPLETED
- * Verifies catalog prices + Sendcloud shipping, then stock + incoming order + mail (resumable ledger).
+ * Accepts the amount fixed on the PayPal order at checkout, then stock + incoming order + mail.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "GET") {
@@ -320,33 +330,124 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .toUpperCase();
     const paid = Number(paidRaw);
 
-    if (priced.ok === false) {
-      console.error("catalog reject", captureId, priced.error);
-      await failLedger(captureId, lines, priced.error, paidRaw);
-      await alertUnderpay(captureId, priced.error, paidRaw);
-      return res.status(200).json({ ok: true, rejected: priced.error });
+    const rejectCapture = async (error: string, expected?: string) => {
+      await failLedger(captureId, lines, error, paidRaw, expected);
+      await alertUnderpay(captureId, error, paidRaw);
+      if (earlyHold && !earlyHold.releasedAt) {
+        try {
+          const { restoreConsumedPaypalHold } = await import("../server/github-stock.js");
+          await restoreConsumedPaypalHold(earlyHold, captureId);
+        } catch (err) {
+          console.error("paypal-webhook: restore rejected hold", captureId, err);
+        }
+      }
+    };
+
+    // Checkout already fixed this amount on the PayPal order. A later surcharge,
+    // carrier quote, or catalog change must not reject a payment that matches it.
+    const chargedRaw = String(
+      order?.purchase_units?.[0]?.amount?.value || earlyHold?.expectedTotal || "",
+    ).trim();
+    const chargedTotal = Number(chargedRaw);
+    const hasChargedTotal = Number.isFinite(chargedTotal) && chargedTotal > 0;
+    if (!hasChargedTotal && priced.ok === false) {
+      // Paid capture, but neither the checkout amount nor a fresh quote is available.
+      // 500 lets PayPal retry. Do not release the hold.
+      console.error("paypal-webhook: cannot verify paid capture", captureId, priced.error);
+      return res.status(500).json({ error: "Price check unavailable" });
     }
+    const expectedTotal = hasChargedTotal ? chargedTotal : priced.ok ? priced.order.total : 0;
 
     if (paidCurrency && paidCurrency !== "EUR") {
       const msg = `WRONG_CURRENCY paid=${paidRaw} ${paidCurrency} expected=EUR`;
       console.error(msg, captureId);
-      await failLedger(captureId, lines, msg, paidRaw, money(priced.order.total));
-      await alertUnderpay(captureId, msg, paidRaw);
+      await rejectCapture(msg, money(expectedTotal));
       return res.status(200).json({ ok: true, rejected: "wrong currency" });
     }
 
-    if (!paymentCoversExpected(paid, priced.order.total)) {
-      const msg = `UNDERPAY paid=${paidRaw} expected=${money(priced.order.total)} ${dest.country} ${dest.zip}`;
+    if (!paymentCoversExpected(paid, expectedTotal)) {
+      const msg = `UNDERPAY paid=${paidRaw} expected=${money(expectedTotal)} ${dest.country} ${dest.zip}`;
       console.error(msg, captureId);
-      await failLedger(captureId, lines, msg, paidRaw, money(priced.order.total));
-      await alertUnderpay(captureId, msg, paidRaw);
+      await rejectCapture(msg, money(expectedTotal));
       return res.status(200).json({ ok: true, rejected: "underpay" });
     }
+
+    const unit = order?.purchase_units?.[0];
+    let fulfilled: PricedOrder;
+    if (priced.ok) {
+      fulfilled = priced.order;
+    } else {
+      // Money matches checkout. Keep the reserved stock and record the paid order.
+      console.error("paypal-webhook: fulfilling paid capture without fresh quote", captureId, priced.error);
+      const ship = Number(unit?.amount?.breakdown?.shipping?.value);
+      const merch = Number(unit?.amount?.breakdown?.item_total?.value);
+      const shipping = Number.isFinite(ship) ? ship : 0;
+      const merchandise = Number.isFinite(merch) ? merch : Math.max(0, expectedTotal - shipping);
+      fulfilled = {
+        lines: lines.map((line) => {
+          const item = unit?.items?.find((it) => {
+            const sku = parseSku(String(it.sku || ""));
+            return sku?.id === line.id && sku?.size === line.size;
+          });
+          const unitPrice = Number(item?.unit_amount?.value);
+          const price = Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : 0;
+          return {
+            id: line.id,
+            size: line.size,
+            qty: line.qty,
+            title: String(item?.name || line.id),
+            unitPrice: price,
+            lineTotal: Math.round(price * line.qty * 100) / 100,
+          };
+        }),
+        merchandise,
+        shipping,
+        total: expectedTotal,
+        shipZone: shipZoneFromCountry(dest.country),
+        shipCountry: dest.country,
+        shipZip: dest.zip,
+        packlink:
+          delivery === "pickup"
+            ? {
+                serviceId: PICKUP_BERGAMO_SERVICE_ID,
+                price: 0,
+                currency: "EUR",
+                carrier: PICKUP_BERGAMO.carrier,
+                serviceName: PICKUP_BERGAMO.serviceName,
+                firstMile: "pickup",
+              }
+            : {
+                serviceId: "",
+                price: shipping,
+                currency: "EUR",
+                carrier: "",
+                serviceName: "",
+              },
+      };
+    }
+
+    const chargedShip = Number(unit?.amount?.breakdown?.shipping?.value);
+    const chargedMerch = Number(unit?.amount?.breakdown?.item_total?.value);
+    const orderShipping = Number.isFinite(chargedShip) ? chargedShip : fulfilled.shipping;
+    const orderMerchandise = Number.isFinite(chargedMerch) ? chargedMerch : fulfilled.merchandise;
+    const orderLines = fulfilled.lines.map((line) => {
+      const item = unit?.items?.find((it) => {
+        const sku = parseSku(String(it.sku || ""));
+        return sku?.id === line.id && sku?.size === line.size;
+      });
+      const unitPrice = Number(item?.unit_amount?.value);
+      if (!Number.isFinite(unitPrice) || unitPrice <= 0) return line;
+      return {
+        ...line,
+        unitPrice,
+        lineTotal: Math.round(unitPrice * line.qty * 100) / 100,
+      };
+    });
 
     let claim: Awaited<ReturnType<typeof claimOrResumeLedger>>;
     try {
       claim = await claimOrResumeLedger(captureId, lines, {
-        expectedTotal: money(priced.order.total),
+        expectedTotal: money(expectedTotal),
         paidTotal: paidRaw,
       });
     } catch (err) {
@@ -419,7 +520,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       packlink = await ensureSendcloudShipment({
         ledger: { ...working, stockNotes: notes },
         order,
-        priced: priced.order,
+        priced: fulfilled,
         captureId,
       });
       working = {
@@ -436,7 +537,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         packlinkRef: working.packlinkRef,
         packlinkLabels: working.packlinkLabels || [],
         packlinkError: working.packlinkError,
-        packlinkServiceId: working.packlinkServiceId || priced.order.packlink.serviceId,
+        packlinkServiceId: working.packlinkServiceId || fulfilled.packlink.serviceId,
       };
     }
 
@@ -458,9 +559,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       lines,
       stockNotes: notes,
       itemLabels: bits.labels,
-      merchandise: `${money(priced.order.merchandise)} EUR`,
-      shippingCost: `${money(priced.order.shipping)} EUR`,
-      total: bits.total || `${money(priced.order.total)} EUR`,
+      merchandise: `${money(orderMerchandise)} EUR`,
+      shippingCost: `${money(orderShipping)} EUR`,
+      total: bits.total || `${money(expectedTotal)} EUR`,
       customerEmail,
       customerPhone,
       shippingAddress: addressText,
@@ -476,7 +577,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         captureId,
         lines,
         itemLabels: bits.labels,
-        total: bits.total || `${money(priced.order.total)} EUR`,
+        total: bits.total || `${money(expectedTotal)} EUR`,
         locale: customerLocale,
       }),
       identity: await loadShopIdentity(),
@@ -527,10 +628,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           shipping_address: addressText,
           ship_country: dest.country,
           ship_zip: dest.zip,
-          merchandise: priced.order.merchandise,
-          shipping: priced.order.shipping,
-          total: priced.order.total,
-          lines: priced.order.lines.map((l) => ({
+          merchandise: orderMerchandise,
+          shipping: orderShipping,
+          total: expectedTotal,
+          lines: orderLines.map((l) => ({
             id: l.id,
             title: l.title,
             size: l.size,
@@ -554,7 +655,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       emailed: true,
       error: undefined,
       at: new Date().toISOString(),
-      expectedTotal: money(priced.order.total),
+      expectedTotal: money(expectedTotal),
       paidTotal: paidRaw,
       ...packlink,
     };

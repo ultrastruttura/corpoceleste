@@ -783,6 +783,24 @@ export async function consumePaypalHold(
   return next;
 }
 
+/** Put units back when a capture is rejected after the hold was consumed. */
+export async function restoreConsumedPaypalHold(
+  hold: LedgerRecord,
+  captureId: string,
+): Promise<void> {
+  if (hold.kind !== "paypal_hold" || hold.releasedAt) return;
+  if (hold.consumedBy && hold.consumedBy !== captureId) return;
+  const toRestore = restoreLinesFromHold(hold);
+  if (toRestore.length) await applyStockIncrement(toRestore);
+  await writeLedger({
+    ...hold,
+    releasedAt: new Date().toISOString(),
+    status: "done",
+    error: `released after rejected capture ${captureId}`,
+    at: new Date().toISOString(),
+  });
+}
+
 const PAYPAL_HOLD_TTL_MS = 30 * 60 * 1000;
 /** Legacy bank holds that decremented stock before soft-hold; unpaid release after 48h. */
 const BANK_HOLD_TTL_MS = 2 * 24 * 60 * 60 * 1000;

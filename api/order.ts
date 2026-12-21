@@ -147,6 +147,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Same yearly sequence as PayPal (1/26, 2/26…) — required before customer mail / causale.
   let orderNumber = "";
+  let shopOrderId = "";
   try {
     const { upsertShopOrder } = await import("../server/portal/orders.js");
     const shippingAddress = [address, `${dest.zip} ${city}`.trim(), dest.country]
@@ -175,6 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       notes: note,
       paid_at: null,
     });
+    if (saved?.id) shopOrderId = saved.id;
     if (saved?.number && saved.number !== "—") orderNumber = saved.number;
   } catch (err) {
     console.error("order: shop order save failed", err);
@@ -187,6 +189,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await abandonBankHold(bankId);
       } catch (err) {
         console.error("order: abandon bank hold failed", err);
+      }
+    }
+    if (shopOrderId) {
+      try {
+        const { deleteShopOrder } = await import("../server/portal/orders.js");
+        await deleteShopOrder(shopOrderId);
+      } catch (err) {
+        console.error("order: delete shop order after number fail", err);
       }
     }
     return res.status(503).send("Could not assign order number");
@@ -234,6 +244,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await abandonBankHold(bankId);
       } catch (err) {
         console.error("order: abandon bank hold after mail fail", err);
+      }
+    }
+    if (shopOrderId) {
+      try {
+        const { deleteShopOrder } = await import("../server/portal/orders.js");
+        await deleteShopOrder(shopOrderId);
+      } catch (err) {
+        console.error("order: delete shop order after mail fail", err);
       }
     }
     return res.status(502).send("Mail failed");
