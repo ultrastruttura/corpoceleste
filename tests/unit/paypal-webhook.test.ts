@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   notifyOrder: vi.fn(),
   createIncomingOrder: vi.fn(),
   alertMail: vi.fn(),
+  consumePaypalHold: vi.fn(async (): Promise<Record<string, unknown> | null> => null),
+  restoreConsumedPaypalHold: vi.fn(async () => undefined),
 }));
 
 vi.mock("../../server/paypal.js", () => ({
@@ -36,7 +38,8 @@ vi.mock("../../server/github-stock.js", () => ({
       this.appliedNotes = appliedNotes;
     }
   },
-  consumePaypalHold: vi.fn(async () => null),
+  consumePaypalHold: mocks.consumePaypalHold,
+  restoreConsumedPaypalHold: mocks.restoreConsumedPaypalHold,
 }));
 
 vi.mock("../../server/order-pricing.js", async (importOriginal) => {
@@ -145,6 +148,7 @@ describe("paypal-webhook handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.verifyPayPalWebhook.mockResolvedValue(true);
+    mocks.consumePaypalHold.mockResolvedValue(null);
     mocks.getLedger.mockResolvedValue(null);
     mocks.linesFromOrder.mockReturnValue([{ id: "tee", size: "M", qty: 1 }]);
     mocks.fetchPayPalOrder.mockResolvedValue(paypalOrder);
@@ -233,6 +237,84 @@ describe("paypal-webhook handler", () => {
     expect(mocks.createIncomingOrder).not.toHaveBeenCalled();
   });
 
+  it("accepts a capture that matches the PayPal order even if the live price rose", async () => {
+    mocks.priceOrderLines.mockResolvedValue({
+      ok: true,
+      order: {
+        lines: [{ id: "tee", size: "M", qty: 1, title: "Tee", unitPrice: 45, lineTotal: 45 }],
+        merchandise: 45,
+        shipping: 8.5,
+        total: 53.5,
+        shipZone: "it",
+        shipCountry: "IT",
+        shipZip: "24067",
+        packlink: {
+          serviceId: "poste:std",
+          price: 8.5,
+          currency: "EUR",
+          carrier: "Poste",
+          serviceName: "Standard",
+        },
+      },
+    });
+    const res = mockRes();
+    await handler(req(captureEvent) as never, res as never);
+    expect(res.body).toMatchObject({ ok: true });
+    expect(res.body).not.toMatchObject({ rejected: "underpay" });
+    expect(mocks.notifyOrder).toHaveBeenCalled();
+    expect(mocks.restoreConsumedPaypalHold).not.toHaveBeenCalled();
+  });
+
+  it("fulfills a paid capture when the live quote fails, and keeps the hold", async () => {
+    const hold = {
+      captureId: "hold_ORDER-1",
+      kind: "paypal_hold",
+      status: "done",
+      at: new Date().toISOString(),
+      lines: [{ id: "tee", size: "M", qty: 1 }],
+      stockComplete: true,
+      consumedBy: "CAP-1",
+      expectedTotal: "51.50",
+    };
+    mocks.consumePaypalHold.mockResolvedValue(hold);
+    mocks.priceOrderLines.mockResolvedValue({
+      ok: false,
+      error: "Shipping quote failed: surcharge unavailable",
+    });
+    const res = mockRes();
+    await handler(req(captureEvent) as never, res as never);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toMatchObject({ ok: true });
+    expect(mocks.notifyOrder).toHaveBeenCalled();
+    expect(mocks.restoreConsumedPaypalHold).not.toHaveBeenCalled();
+  });
+
+  it("restores a consumed hold when the capture is rejected", async () => {
+    const hold = {
+      captureId: "hold_ORDER-1",
+      kind: "paypal_hold",
+      status: "done",
+      at: new Date().toISOString(),
+      lines: [{ id: "tee", size: "M", qty: 1 }],
+      stockComplete: true,
+      consumedBy: "CAP-1",
+      expectedTotal: "51.50",
+    };
+    mocks.consumePaypalHold.mockResolvedValue(hold);
+    const under = {
+      ...captureEvent,
+      resource: {
+        ...captureEvent.resource,
+        amount: { value: "10.00", currency_code: "EUR" },
+      },
+    };
+    const res = mockRes();
+    await handler(req(under) as never, res as never);
+    expect(res.body).toEqual({ ok: true, rejected: "underpay" });
+    expect(mocks.restoreConsumedPaypalHold).toHaveBeenCalledWith(hold, "CAP-1");
+    expect(mocks.notifyOrder).not.toHaveBeenCalled();
+  });
+
   it("short-circuits duplicate completed captures", async () => {
     mocks.getLedger.mockResolvedValue({
       captureId: "CAP-1",
@@ -246,6 +328,28 @@ describe("paypal-webhook handler", () => {
     expect(res.body).toEqual({ ok: true, duplicate: true });
     expect(mocks.fetchPayPalOrder).not.toHaveBeenCalled();
     expect(mocks.priceOrderLines).not.toHaveBeenCalled();
+  });
+
+  it("fulfills a normal capture that already has a stock hold", async () => {
+    mocks.consumePaypalHold.mockResolvedValue({
+      captureId: "hold_ORDER-1",
+      kind: "paypal_hold",
+      status: "done",
+      at: new Date().toISOString(),
+      lines: [{ id: "tee", size: "M", qty: 1 }],
+      stockComplete: true,
+      stockAppliedKeys: ["tee:M:1"],
+      stockNotes: ["tee M 1→0"],
+      consumedBy: "CAP-1",
+      expectedTotal: "51.50",
+    });
+    const res = mockRes();
+    await handler(req(captureEvent) as never, res as never);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toMatchObject({ ok: true });
+    expect(mocks.notifyOrder).toHaveBeenCalled();
+    expect(mocks.restoreConsumedPaypalHold).not.toHaveBeenCalled();
+    expect(mocks.applyStockDecrementCheckpointed).not.toHaveBeenCalled();
   });
 
   it("happy path: verifies, prices, decrements stock, notifies", async () => {
