@@ -1,8 +1,8 @@
 ---
 when: 12 Gennaio
 where: Milano
-organizer: Workshop avanzato in studio privato
+organizer: Workshop privato
 signupUrl: 'https://'
-note: ''
+note: 'Corso avanzato per il personale di una serigrafia, non aperto al pubblico'
 ---
 
