@@ -155,4 +155,35 @@ describe("bank order shop mail failure", () => {
     expect(mocks.deleteShopOrder).not.toHaveBeenCalled();
     expect(mocks.sendMail).toHaveBeenCalledTimes(2);
   });
+
+  it("stores the canonical pickup address even if the form sends another street", async () => {
+    mocks.sendMail.mockResolvedValue({ ok: true });
+    const res = mockRes();
+    await handler(
+      {
+        method: "POST",
+        body: {
+          nome: "Ada",
+          email: "ada@example.com",
+          telefono: "333",
+          indirizzo: "Via Roma 1",
+          citta: "Sarnico",
+          shipCountry: "IT",
+          shipZip: "24067",
+          delivery: "pickup",
+          lines: JSON.stringify([{ id: "tee", size: "M", qty: 1 }]),
+        },
+        headers: {},
+      } as never,
+      res as never,
+    );
+    expect(res.statusCode).toBe(303);
+    expect(mocks.upsertShopOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        shipping_address: "Ritiro a mano — da concordare\n24121 Bergamo\nIT",
+        ship_country: "IT",
+        ship_zip: "24121",
+      }),
+    );
+  });
 });

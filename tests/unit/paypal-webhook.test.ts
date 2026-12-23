@@ -352,6 +352,60 @@ describe("paypal-webhook handler", () => {
     expect(mocks.applyStockDecrementCheckpointed).not.toHaveBeenCalled();
   });
 
+  it("keeps a ship order whose street contains ritiro a mano", async () => {
+    mocks.fetchPayPalOrder.mockResolvedValue({
+      ...paypalOrder,
+      purchase_units: [
+        {
+          ...paypalOrder.purchase_units[0],
+          shipping: {
+            ...paypalOrder.purchase_units[0].shipping,
+            address: {
+              ...paypalOrder.purchase_units[0].shipping.address,
+              address_line_1: "Via Ritiro a mano 3",
+            },
+          },
+        },
+      ],
+    });
+    const res = mockRes();
+    await handler(req(captureEvent) as never, res as never);
+    expect(res.body).toMatchObject({ ok: true });
+    expect(mocks.priceOrderLines).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ delivery: "ship" }),
+    );
+  });
+
+  it("treats only the canonical pickup street as pickup", async () => {
+    mocks.fetchPayPalOrder.mockResolvedValue({
+      ...paypalOrder,
+      purchase_units: [
+        {
+          ...paypalOrder.purchase_units[0],
+          shipping: {
+            ...paypalOrder.purchase_units[0].shipping,
+            address: {
+              ...paypalOrder.purchase_units[0].shipping.address,
+              address_line_1: "Ritiro a mano — da concordare",
+              admin_area_2: "Bergamo",
+              postal_code: "24121",
+            },
+          },
+        },
+      ],
+    });
+    const res = mockRes();
+    await handler(req(captureEvent) as never, res as never);
+    expect(res.body).toMatchObject({ ok: true });
+    expect(mocks.priceOrderLines).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ delivery: "pickup" }),
+    );
+  });
+
   it("happy path: verifies, prices, decrements stock, notifies", async () => {
     const res = mockRes();
     await handler(req(captureEvent) as never, res as never);

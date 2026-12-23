@@ -504,6 +504,8 @@ export async function deleteShopOrder(id: string): Promise<boolean> {
   const db = getDb();
   const external = order.external_id;
   if (external) {
+    const { restoreDeletedOrderStock } = await import("../github-stock.js");
+    await restoreDeletedOrderStock(external);
     // Drop deal sales linked to this shop order (exact id or captureId:product:size).
     await db.execute({
       sql: `DELETE FROM sales WHERE external_id = ? OR external_id LIKE ?`,

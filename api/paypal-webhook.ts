@@ -315,7 +315,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const shipLine1 = String(
       order?.purchase_units?.[0]?.shipping?.address?.address_line_1 || "",
     );
-    const delivery = /ritiro a mano/i.test(shipLine1) ? "pickup" : "ship";
+    const delivery = shipLine1.trim() === PICKUP_BERGAMO.street ? "pickup" : "ship";
     const priced = await priceOrderLines(lines, dest, { ignoreStock, delivery });
     const paidRaw =
       event.resource?.amount?.value ||

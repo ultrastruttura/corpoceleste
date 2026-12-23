@@ -746,12 +746,19 @@ export async function bindPaypalHold(
   try {
     await writeLedger(finalLedger);
   } catch (err) {
-    // If the final write definitely did not land, reopen the temporary hold
-    // so the normal expiry job can restore its stock. An uncertain write stays
-    // closed to avoid restoring units that also belong to the final hold.
+    // If the final hold is absent, put the units back. An uncertain write stays
+    // closed so units already represented by the final hold are not restored twice.
     try {
       if (!(await getLedger(finalId))) {
-        await writeLedger({ ...tmp, at: new Date().toISOString() });
+        const lines = restoreLinesFromHold(tmp);
+        if (lines.length) await applyStockIncrement(lines);
+        await writeLedger({
+          ...tmp,
+          releasedAt: new Date().toISOString(),
+          status: "done",
+          error: "bind failed; stock restored",
+          at: new Date().toISOString(),
+        });
       }
     } catch (recoveryErr) {
       console.error("stock: PayPal hold bind recovery failed", recoveryErr);
@@ -759,6 +766,24 @@ export async function bindPaypalHold(
     throw err;
   }
   return finalLedger;
+}
+
+/** Put units back when a shop order is deleted and its ledger still holds them. */
+export async function restoreDeletedOrderStock(externalId: string): Promise<void> {
+  const id = String(externalId || "").trim();
+  if (!id) return;
+  const ledger = await getLedger(id);
+  if (!ledger || ledger.releasedAt || ledger.consumedBy) return;
+  if (ledger.kind === "paypal_hold") return;
+  const lines = restoreLinesFromHold(ledger);
+  if (lines.length) await applyStockIncrement(lines);
+  await writeLedger({
+    ...ledger,
+    releasedAt: new Date().toISOString(),
+    status: "done",
+    error: "released after order delete",
+    at: new Date().toISOString(),
+  });
 }
 
 /**

@@ -30,10 +30,11 @@ function artistSlugFromRef(ref: unknown): string {
   return match?.[1] ?? s;
 }
 
-export async function listLiveCatalogProducts(): Promise<LiveCatalogProduct[]> {
-  if (!(process.env.GITHUB_TOKEN || "").trim()) {
-    throw new Error("GITHUB_TOKEN missing");
-  }
+const CATALOG_TTL_MS = 30_000;
+let catalogCache: { at: number; products: Omit<LiveCatalogProduct, "stock">[] } | null = null;
+
+async function loadGithubCatalog(): Promise<Omit<LiveCatalogProduct, "stock">[]> {
+  if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.products;
   const { owner, name, branch } = repoParts();
   const listRes = await fetch(
     `https://api.github.com/repos/${owner}/${name}/contents/content/products?ref=${encodeURIComponent(branch)}`,
@@ -54,22 +55,33 @@ export async function listLiveCatalogProducts(): Promise<LiveCatalogProduct[]> {
       const raw = await fetch(String(f.download_url)).then((r) => r.text());
       const { data } = matter(raw);
       const core = parseProductFrontmatter(data as Record<string, unknown>, id);
-      const tinaStock = { ...core.stock };
-      const overlay = await getRuntimeStockMap(id, core.stock);
-      const stock = { ...core.stock };
-      for (const [size, qty] of Object.entries(overlay)) {
-        stock[size] = qty;
-      }
       return {
         id,
         title: core.title || id,
-        stock,
-        tinaStock,
+        tinaStock: { ...core.stock },
         status: core.status,
         price: core.price,
         artistSlug: artistSlugFromRef((data as Record<string, unknown>).artist),
-      } satisfies LiveCatalogProduct;
+      };
     }),
   );
+  catalogCache = { at: Date.now(), products };
   return products;
+}
+
+export async function listLiveCatalogProducts(): Promise<LiveCatalogProduct[]> {
+  if (!(process.env.GITHUB_TOKEN || "").trim()) {
+    throw new Error("GITHUB_TOKEN missing");
+  }
+  const cached = await loadGithubCatalog();
+  return Promise.all(
+    cached.map(async (product) => {
+      const overlay = await getRuntimeStockMap(product.id, product.tinaStock);
+      const stock = { ...product.tinaStock };
+      for (const [size, qty] of Object.entries(overlay)) {
+        stock[size] = qty;
+      }
+      return { ...product, stock };
+    }),
+  );
 }

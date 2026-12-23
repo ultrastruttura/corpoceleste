@@ -18,6 +18,7 @@ import {
   reservePaypalCheckoutHold,
 } from "../server/stock/reserve-paypal-checkout.js";
 import type { OrderLine } from "../src/lib/paypal-lines.js";
+import { PICKUP_BERGAMO } from "../src/lib/pickup.js";
 
 /**
  * Prefer an open checkout hold; if missing (Turso blip / Apple race), fall back to a
@@ -185,15 +186,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const lines = Array.isArray(body.lines) ? body.lines : [];
     const delivery = String(body.delivery || "").trim() === "pickup" ? "pickup" : "ship";
-    const dest = parseShipDest({
-      country: body.country,
-      zip: body.zip,
-      city: body.shipTo?.city,
-      province: body.shipTo?.province,
-    });
+    const dest = parseShipDest(
+      delivery === "pickup"
+        ? {
+            country: PICKUP_BERGAMO.country,
+            zip: PICKUP_BERGAMO.zip,
+            city: PICKUP_BERGAMO.city,
+            province: PICKUP_BERGAMO.province,
+          }
+        : {
+            country: body.country,
+            zip: body.zip,
+            city: body.shipTo?.city,
+            province: body.shipTo?.province,
+          },
+    );
     if (!dest) return json(res, 400, { error: "Invalid shipping destination" });
 
-    const shipTo = parseShipTo(body.shipTo, dest.country, dest.zip);
+    const shipTo = parseShipTo(
+      delivery === "pickup"
+        ? {
+            ...body.shipTo,
+            street: PICKUP_BERGAMO.street,
+            city: PICKUP_BERGAMO.city,
+            province: PICKUP_BERGAMO.province,
+          }
+        : body.shipTo,
+      dest.country,
+      dest.zip,
+    );
     if (!shipTo) return json(res, 400, { error: "Invalid shipping address" });
 
     await releaseExpiredPaypalHoldsBestEffort();
