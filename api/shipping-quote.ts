@@ -37,6 +37,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!(process.env.GITHUB_TOKEN || "").trim()) {
         return json(res, 503, { error: "Stock API unavailable" });
       }
+      const { releaseExpiredPaypalHoldsBestEffort } = await import(
+        "../server/stock/reserve-paypal-checkout.js"
+      );
+      await releaseExpiredPaypalHoldsBestEffort();
       const products = (await listLiveCatalogProducts()).map((p) => ({
         id: p.id,
         stock: p.stock,

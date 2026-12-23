@@ -1,5 +1,11 @@
+import { createHash } from "node:crypto";
 import { ensureSchema, getDb, newId } from "./db.js";
 import { sendMail, siteBase, wrapEmailHtml } from "../mail.js";
+
+/** Store only the hash. Raw tokens stay in the email link and the session cookie. */
+export function hashPortalToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
 
 export type PortalUser = {
   id: string;
@@ -178,7 +184,7 @@ export async function issueMagicLink(userId: string, opts?: { minutes?: number }
   const db = getDb();
   await db.execute({
     sql: "INSERT INTO magic_links (token, user_id, expires_at) VALUES (?, ?, ?)",
-    args: [token, userId, expires],
+    args: [hashPortalToken(token), userId, expires],
   });
   return { token, minutes };
 }
@@ -268,18 +274,28 @@ export async function consumeMagicLink(token: string): Promise<MagicConsumeResul
   await ensureSchema();
   if (!token) return { ok: false, reason: "missing" };
   const db = getDb();
-  const claim = await db.execute({
-    sql: `UPDATE magic_links
-          SET used_at = datetime('now')
-          WHERE token = ?
-            AND used_at IS NULL
-            AND expires_at > datetime('now')`,
-    args: [token],
-  });
-  if (Number(claim.rowsAffected ?? 0) === 0) {
+  const hashed = hashPortalToken(token);
+  // Legacy rows still hold the raw token until they expire.
+  const keys = [hashed, token];
+  let claimed = "";
+  for (const key of keys) {
+    const claim = await db.execute({
+      sql: `UPDATE magic_links
+            SET used_at = datetime('now')
+            WHERE token = ?
+              AND used_at IS NULL
+              AND expires_at > datetime('now')`,
+      args: [key],
+    });
+    if (Number(claim.rowsAffected ?? 0) > 0) {
+      claimed = key;
+      break;
+    }
+  }
+  if (!claimed) {
     const res = await db.execute({
-      sql: "SELECT used_at, expires_at FROM magic_links WHERE token = ?",
-      args: [token],
+      sql: "SELECT used_at, expires_at FROM magic_links WHERE token = ? OR token = ?",
+      args: [hashed, token],
     });
     const row = res.rows[0];
     if (!row) return { ok: false, reason: "missing" };
@@ -288,7 +304,7 @@ export async function consumeMagicLink(token: string): Promise<MagicConsumeResul
   }
   const res = await db.execute({
     sql: "SELECT user_id FROM magic_links WHERE token = ?",
-    args: [token],
+    args: [claimed],
   });
   const userId = res.rows[0] ? String(res.rows[0].user_id) : "";
   const user = userId ? await getUserById(userId) : null;
@@ -303,7 +319,7 @@ export async function createSession(userId: string) {
   const db = getDb();
   await db.execute({
     sql: "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)",
-    args: [token, userId, expires],
+    args: [hashPortalToken(token), userId, expires],
   });
   return { token, expires_at: expires };
 }
@@ -316,8 +332,8 @@ export async function sessionUser(token: string | null | undefined) {
   const res = await db.execute({
     sql: `SELECT u.id, u.email, u.name, u.role, u.artist_slug
           FROM sessions s JOIN users u ON u.id = s.user_id
-          WHERE s.token = ? AND s.expires_at > datetime('now')`,
-    args: [token],
+          WHERE (s.token = ? OR s.token = ?) AND s.expires_at > datetime('now')`,
+    args: [hashPortalToken(token), token],
   });
   return res.rows[0] ? rowToUser(res.rows[0] as Record<string, unknown>) : null;
 }
@@ -325,5 +341,8 @@ export async function sessionUser(token: string | null | undefined) {
 export async function destroySession(token: string) {
   await ensureSchema();
   const db = getDb();
-  await db.execute({ sql: "DELETE FROM sessions WHERE token = ?", args: [token] });
+  await db.execute({
+    sql: "DELETE FROM sessions WHERE token = ? OR token = ?",
+    args: [hashPortalToken(token), token],
+  });
 }

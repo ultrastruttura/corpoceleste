@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   abuseLimit: vi.fn(),
   listLiveCatalogProducts: vi.fn(async () => []),
+  releaseExpiredPaypalHoldsBestEffort: vi.fn(async () => undefined),
 }));
 
 vi.mock("../../server/abuse-limit.js", () => ({
@@ -11,6 +12,10 @@ vi.mock("../../server/abuse-limit.js", () => ({
 
 vi.mock("../../server/live-catalog.js", () => ({
   listLiveCatalogProducts: mocks.listLiveCatalogProducts,
+}));
+
+vi.mock("../../server/stock/reserve-paypal-checkout.js", () => ({
+  releaseExpiredPaypalHoldsBestEffort: mocks.releaseExpiredPaypalHoldsBestEffort,
 }));
 
 import handler from "../../api/shipping-quote";
@@ -90,5 +95,22 @@ describe("live-stock handler", () => {
     );
     expect(res.statusCode).toBe(503);
     expect(res.body).toEqual({ error: "Stock API unavailable" });
+    expect(mocks.releaseExpiredPaypalHoldsBestEffort).not.toHaveBeenCalled();
+  });
+
+  it("releases expired PayPal holds before reading live stock", async () => {
+    process.env.GITHUB_TOKEN = "test-token";
+    const res = mockRes();
+    await handler(
+      {
+        method: "GET",
+        query: { live_stock: "1" },
+        headers: { origin: "https://www.corpoceleste.eu" },
+      } as never,
+      res as never,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(mocks.releaseExpiredPaypalHoldsBestEffort).toHaveBeenCalledTimes(1);
+    expect(mocks.listLiveCatalogProducts).toHaveBeenCalledTimes(1);
   });
 });

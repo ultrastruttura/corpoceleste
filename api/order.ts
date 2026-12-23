@@ -8,6 +8,7 @@ import { cors, requireSiteOrigin } from "../server/portal/http.js";
 import { loadShopIdentity } from "../server/shop-identity.js";
 import type { OrderLine } from "../src/lib/paypal-lines.js";
 import type { PricedOrder } from "../server/order-pricing.js";
+import { PICKUP_BERGAMO } from "../src/lib/pickup.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(req, res);
@@ -22,8 +23,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const nome = field(body, "nome").slice(0, 120);
   const email = field(body, "email");
   const phone = field(body, "telefono").slice(0, 40);
-  const address = field(body, "indirizzo").slice(0, 200);
-  const city = field(body, "citta").slice(0, 100);
+  const delivery = field(body, "delivery") === "pickup" ? "pickup" : "ship";
+  const address =
+    delivery === "pickup" ? PICKUP_BERGAMO.street : field(body, "indirizzo").slice(0, 200);
+  const city = delivery === "pickup" ? PICKUP_BERGAMO.city : field(body, "citta").slice(0, 100);
   if (!nome || !isEmail(email) || !address || !city) {
     return res.status(400).send("Missing fields");
   }
@@ -35,13 +38,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(429).send("Too many requests");
   }
 
-  const delivery = field(body, "delivery") === "pickup" ? "pickup" : "ship";
-  const dest = parseShipDest({
-    country: field(body, "shipCountry"),
-    zip: field(body, "shipZip"),
-    city: field(body, "citta"),
-    province: field(body, "provincia"),
-  });
+  const dest = parseShipDest(
+    delivery === "pickup"
+      ? {
+          country: PICKUP_BERGAMO.country,
+          zip: PICKUP_BERGAMO.zip,
+          city: PICKUP_BERGAMO.city,
+          province: PICKUP_BERGAMO.province,
+        }
+      : {
+          country: field(body, "shipCountry"),
+          zip: field(body, "shipZip"),
+          city: field(body, "citta"),
+          province: field(body, "provincia"),
+        },
+  );
   if (!dest) return res.status(400).send("Invalid shipping destination");
 
   const linesRaw = field(body, "lines");
