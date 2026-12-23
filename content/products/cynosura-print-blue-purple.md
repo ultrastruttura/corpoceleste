@@ -35,7 +35,7 @@ description:
     Le foto hanno scopo puramente illustrativo. Il prodotto reale può presentare lievi differenze cromatiche e di texture rispetto a quanto visualizzato online. Acquistando, il cliente dichiara di essere a conoscenza della natura artigianale e limitata del capo e accetta le variazioni descritte come parte integrante del valore del prodotto. Tali differenze non costituiscono motivo di reso, recesso o reclamo.
   en: |-
     50x70cm
-    Hand-printed on Fabriano cotton paper
+    Hand-printed on Fabriano cotton paper with gloss black and dichroic ink: in this variant, the ink takes on an ultramarine blue hue when viewed from some angles, and a fuchsia/violet one from others.
 
     Cynosura was a Cretan nymph who, like everyone who ever had dealings with Zeus, went through her fair share of trouble. To thank her, Zeus eventually turned her into a star, okay, fine, but I'm not totally convinced she came out ahead, anyway.
     In English, her name also means "center of attention" or "guide", referring to the fact that, as a star, it is the ancient Greek name for Ursa Minor, a.k.a. the Little Dipper, a constellation widely used for navigation by the ancient peoples of the Mediterranean.
@@ -46,7 +46,7 @@ description:
     Photos are for illustrative purposes only. The actual product may show slight differences in color and texture compared to what is displayed online. By purchasing, the customer acknowledges the handcrafted and limited nature of the garment and accepts the described variations as an integral part of the product’s value. Such differences do not constitute grounds for return, withdrawal, or complaint.
   de: |-
     50x70cm
-    Hand-printed on Fabriano cotton paper
+    Von Hand auf Fabriano-Baumwollpapier gedruckt, mit glänzendem Schwarz und dichroitischer Farbe: In dieser Variante schimmert die Farbe aus manchen Blickwinkeln ultramarinblau und aus anderen fuchsia bis violett.
 
     Cynosura war eine kretische Nymphe, die, wie alle, die mit Zeus zu tun hatten, ihren Anteil an Ärger abbekommen hat. Zum Dank hat Zeus sie am Ende in einen Stern verwandelt, okay, schön und gut, aber ich bin nicht so ganz überzeugt, dass sie dabei gewonnen hat.
     Im Englischen bedeutet ihr Name auch „Mittelpunkt der Aufmerksamkeit“ oder „Leitstern“, mit Bezug darauf, dass sie als Stern der antike griechische Name des Kleinen Bären (Ursa Minor) ist, alias Kleiner Wagen, ein Sternbild, das von den antiken Völkern des Mittelmeerraums häufig zur Navigation genutzt wurde.
