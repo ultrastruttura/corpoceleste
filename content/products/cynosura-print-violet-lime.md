@@ -40,8 +40,8 @@ description:
     50x70cm
     Hand-printed on Fabriano cotton paper
 seoDescription:
-  it: ''
-  en: ''
-  de: ''
+  it: 'Cynosura di Andrea Baldelli, stampa a mano su carta cotone Fabriano: nero lucido e inchiostro dicroico che vira dal blu oltremare al fucsia-violetto.'
+  en: 'Cynosura by Andrea Baldelli, hand-printed on Fabriano cotton paper with gloss black and dichroic ink shifting from ultramarine to fuchsia-violet.'
+  de: 'Cynosura von Andrea Baldelli: von Hand auf Fabriano-Baumwollpapier gedruckt, mit Glanzschwarz und dichroitischer Farbe von Ultramarin bis Violett.'
 ---
 
