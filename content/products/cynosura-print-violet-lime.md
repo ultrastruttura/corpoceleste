@@ -20,6 +20,7 @@ stockXL: 0
 stockXXL: 0
 stockQty: 5
 images:
+  - /uploads/DSF5184-EDIT.jpg
   - /uploads/DSF5189-EDIT.jpg
 description:
   it: |-
