@@ -57,8 +57,8 @@ description:
     Der Handdruck bringt unvermeidliche Abweichungen zwischen den einzelnen Kleidungsstücken mit sich: Positionierung, Druckstärke und Farbauftrag können von Shirt zu Shirt leicht variieren. Diese Unterschiede sind keine Mängel, sondern das Kennzeichen von Handarbeit und machen jedes Teil zu einem Unikat.
     Die Fotos dienen lediglich der Veranschaulichung. Das tatsächliche Produkt kann geringfügige Farb- und Texturabweichungen gegenüber der Online-Darstellung aufweisen. Mit dem Kauf bestätigt der Kunde, über den handgefertigten und limitierten Charakter des Kleidungsstücks informiert zu sein, und akzeptiert die beschriebenen Abweichungen als integralen Bestandteil des Produktwerts. Solche Unterschiede stellen keinen Grund für Rückgabe, Widerruf oder Reklamation dar.
 seoDescription:
-  it: ''
-  en: ''
-  de: ''
+  it: 'Cynosura di Andrea Baldelli, stampa a mano su carta cotone Fabriano: nero lucido e inchiostro dicroico che vira dal blu oltremare al fucsia-violetto.'
+  en: 'Cynosura by Andrea Baldelli, hand-printed on Fabriano cotton paper with gloss black and dichroic ink shifting from ultramarine to fuchsia-violet.'
+  de: 'Cynosura von Andrea Baldelli: von Hand auf Fabriano-Baumwollpapier gedruckt, mit Glanzschwarz und dichroitischer Farbe von Ultramarin bis Violett.'
 ---
 
