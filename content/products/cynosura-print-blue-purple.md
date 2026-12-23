@@ -1,5 +1,5 @@
 ---
-title: '"Cynosura" print blue/purple'
+title: '"Cynosura" print blue/purple variant'
 artist: content/artists/andrea-baldelli.md
 price: 50
 status: available
@@ -20,11 +20,11 @@ stockXL: 0
 stockXXL: 0
 stockQty: 5
 images:
-  - /uploads/IMG_5435_still.jpeg
+  - /uploads/DSF5187-EDIT.jpg
 description:
   it: |-
     50x70cm
-    Stampata a mano su carta cotone Fabriano con inchiostro dicroico: in questa variante l'inchiostro assume una sfumatura blu ultramarino visto da alcune angolazioni, e fucsia/violetto visto da altre.
+    Stampata a mano su carta cotone Fabriano con nero lucido e inchiostro dicroico: in questa variante l'inchiostro assume una sfumatura blu ultramarino visto da alcune angolazioni, e fucsia/violetto visto da altre.
 
     Cinosura era una ninfa cretese che, come tutti coloro che hanno avuto a che fare con Zeus, ha passato la sua buona dose di casini. Per ringraziarla alla fine Zeus l'ha trasformata in una stella, ok va bene, ma non sono convintissimo che lei ne abbia guadagnato, comunque.
     In inglese il suo nome significa anche "centro di attenzione" o "guida", in riferimento al fatto che come stella è l'antico nome greco dell'Orsa Minore a.k.a. il Piccolo Carro, stessa assai usata nella navigazione dalle antiche popolazioni del Mediterraneo.
