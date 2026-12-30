@@ -52,9 +52,15 @@ async function loadGithubCatalog(): Promise<Omit<LiveCatalogProduct, "stock">[]>
   const products = await Promise.all(
     mdFiles.map(async (f) => {
       const id = String(f.name).replace(/\.md$/, "");
-      const raw = await fetch(String(f.download_url)).then((r) => r.text());
+      const response = await fetch(String(f.download_url));
+      if (!response.ok) throw new Error(`Product ${id} unavailable (${response.status})`);
+      const raw = await response.text();
       const { data } = matter(raw);
       const core = parseProductFrontmatter(data as Record<string, unknown>, id);
+      const hasStock = Object.keys(data).some((key) => /^stock(?:Qty|[A-Z]+)?$/.test(key));
+      if (!data.title || !Number.isFinite(core.price) || core.price <= 0 || !hasStock) {
+        throw new Error(`Invalid product data: ${id}`);
+      }
       return {
         id,
         title: core.title || id,
