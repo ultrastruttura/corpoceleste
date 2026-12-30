@@ -27,7 +27,15 @@ test("Tina receives upright portrait and landscape JPEGs in one upload", async (
       file: new File([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], i + ".JPG", { type: "image/jpeg" }),
     }));
     const manager = { persist: async (items: typeof files) => items };
-    (window as any).photos.enablePhotoOrientation(manager);
+    const failures: string[] = [];
+    (window as any).photos.enablePhotoOrientation(manager, (message: string) => failures.push(message));
+    const broken = new File(["bad"], "broken.JPG", { type: "image/jpeg" });
+    Object.defineProperty(broken, "slice", { value: () => { throw new Error("read failure"); } });
+    Object.defineProperty(broken, "arrayBuffer", { value: async () => { throw new Error("read failure"); } });
+    const partial = await manager.persist([{ directory: "/", file: broken }, files[0]]);
+    if (partial.length !== 1 || partial[0].file !== files[0].file || !failures[0]?.includes("broken.JPG")) {
+      throw new Error("A bad file must be reported without blocking other photos");
+    }
     const uploaded = await manager.persist(files);
     return Promise.all(uploaded.map(async ({ file, directory }, i) => ({
       path: directory + "/" + file.name,

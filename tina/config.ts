@@ -54,7 +54,7 @@ const localizedText = (
 
 export default defineConfig({
   cmsCallback(cms) {
-    enablePhotoOrientation(cms.media);
+    enablePhotoOrientation(cms.media, message => cms.alerts.error(message));
     return cms;
   },
   branch,

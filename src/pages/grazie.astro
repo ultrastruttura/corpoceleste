@@ -14,7 +14,7 @@ const copy = t(locale);
   </div>
 
   <script>
-    import { clearCart, getCart, readOrderSnapshot } from "../scripts/cart";
+    import { consumeOrderSnapshot } from "../scripts/cart";
     import { renderRecap } from "../scripts/cart-ui";
     import { currentLocale, thanksMessage } from "../i18n/runtime";
 
@@ -34,14 +34,15 @@ const copy = t(locale);
     }
 
     if (msg.order && recap) {
-      const snap = readOrderSnapshot();
-      const items = snap?.items ?? getCart();
+      const checkoutId = params.get("checkout");
+      const snap = from === "paypal" ? consumeOrderSnapshot("")
+        : orderRef && checkoutId ? consumeOrderSnapshot(checkoutId) : null;
+      const items = snap?.items ?? [];
       const shipping = snap?.shipping ?? 0;
       if (items.length) {
         recap.hidden = false;
         renderRecap(recap, items, shipping);
       }
-      clearCart();
     }
   </script>
 </Base>

@@ -32,15 +32,22 @@ async function orientPhoto(file: File): Promise<File> {
   }
 }
 
-export function enablePhotoOrientation(manager: UploadManager) {
+export function enablePhotoOrientation(manager: UploadManager, report: (message: string) => void) {
   if (configured.has(manager)) return;
   const persist = manager.persist.bind(manager);
   manager.persist = async (uploads) => {
     // Process one full-resolution photo at a time to limit memory use on phones.
     const prepared = [];
     for (const upload of uploads) {
-      prepared.push({ ...upload, file: await orientPhoto(upload.file) });
+      try {
+        prepared.push({ ...upload, file: await orientPhoto(upload.file) });
+      } catch (error) {
+        const message = `Impossibile orientare ${upload.file.name}. File non caricato.`;
+        if (uploads.length === 1) throw new Error(message, { cause: error });
+        report(message);
+      }
     }
+    if (!prepared.length) throw new Error("Nessuna foto caricata");
     return persist(prepared);
   };
   configured.add(manager);

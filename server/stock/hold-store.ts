@@ -46,6 +46,32 @@ export async function putHold(ledger: LedgerRecord): Promise<void> {
   });
 }
 
+/** Closing the hold and returning its units must commit together. */
+export async function closePaypalHold(
+  before: LedgerRecord, next: LedgerRecord, restore: LedgerRecord["lines"] = [],
+) {
+  await ensureSchema();
+  const tx = await getDb().transaction("write");
+  try {
+    const changed = await tx.execute({
+      sql: "UPDATE stock_holds SET data=?, open=0, at_ms=? WHERE id=? AND open=1 AND data=?",
+      args: [JSON.stringify(next), atMs(next), before.captureId, JSON.stringify(before)],
+    });
+    if (!changed.rowsAffected) return false;
+    for (const line of restore) {
+      const result = await tx.execute({
+        sql: "UPDATE stock_levels SET qty=qty+?, updated_at=? WHERE product_id=? AND size=?",
+        args: [line.qty, next.at, line.id, line.size],
+      });
+      if (!result.rowsAffected) throw new Error("Missing stock for " + line.id + "/" + line.size);
+    }
+    await tx.commit();
+    return true;
+  } finally {
+    if (!tx.closed) await tx.rollback();
+  }
+}
+
 export async function listExpiredOpenHolds(cutoffMs: number): Promise<LedgerRecord[]> {
   await ensureSchema();
   const res = await getDb().execute({

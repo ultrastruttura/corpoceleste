@@ -2,7 +2,7 @@
 
 import matter from "gray-matter";
 import { parseProductFrontmatter } from "../src/lib/product-frontmatter.js";
-import { getRuntimeStockMap } from "./stock/runtime-stock.js";
+import { catalogStockLevels } from "./stock/runtime-stock.js";
 
 export type LiveCatalogProduct = {
   id: string;
@@ -52,9 +52,15 @@ async function loadGithubCatalog(): Promise<Omit<LiveCatalogProduct, "stock">[]>
   const products = await Promise.all(
     mdFiles.map(async (f) => {
       const id = String(f.name).replace(/\.md$/, "");
-      const raw = await fetch(String(f.download_url)).then((r) => r.text());
+      const response = await fetch(String(f.download_url));
+      if (!response.ok) throw new Error(`Product ${id} unavailable (${response.status})`);
+      const raw = await response.text();
       const { data } = matter(raw);
       const core = parseProductFrontmatter(data as Record<string, unknown>, id);
+      const hasStock = Object.keys(data).some((key) => /^stock(?:Qty|[A-Z]+)?$/.test(key));
+      if (!data.title || !Number.isFinite(core.price) || core.price <= 0 || !hasStock) {
+        throw new Error(`Invalid product data: ${id}`);
+      }
       return {
         id,
         title: core.title || id,
@@ -74,14 +80,6 @@ export async function listLiveCatalogProducts(): Promise<LiveCatalogProduct[]> {
     throw new Error("GITHUB_TOKEN missing");
   }
   const cached = await loadGithubCatalog();
-  return Promise.all(
-    cached.map(async (product) => {
-      const overlay = await getRuntimeStockMap(product.id, product.tinaStock);
-      const stock = { ...product.tinaStock };
-      for (const [size, qty] of Object.entries(overlay)) {
-        stock[size] = qty;
-      }
-      return { ...product, stock };
-    }),
-  );
+  const levels = await catalogStockLevels(cached);
+  return cached.map((product, i) => ({ ...product, stock: levels[i] }));
 }

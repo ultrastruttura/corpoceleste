@@ -1,6 +1,7 @@
 import type { OrderLine } from "./paypal.js";
 import { patchStockQty, readStockQty } from "./stock-patch.js";
 import {
+  closePaypalHold,
   createHold,
   getHold,
   holdStoreActive,
@@ -804,8 +805,23 @@ export async function consumePaypalHold(
     consumedBy: captureId,
     at: new Date().toISOString(),
   };
-  await writeLedger(next);
+  if (holdStoreActive(holdId)) {
+    if (!await closePaypalHold(hold, next) && !await createHold(next)) {
+      throw new LedgerBusyError(holdId);
+    }
+  } else {
+    await closeGithubHold(hold, next);
+  }
   return next;
+}
+
+async function closeGithubHold(before: LedgerRecord, next: LedgerRecord) {
+  const path = ledgerPath(before.captureId);
+  const file = await getRepoFile(path);
+  if (!file || JSON.stringify(JSON.parse(file.content)) !== JSON.stringify(before)) {
+    throw new LedgerBusyError(before.captureId);
+  }
+  await putRepoFile(path, file.sha, JSON.stringify(next, null, 2) + "\n", "stock: close PayPal hold");
 }
 
 /** Put units back when a capture is rejected after the hold was consumed. */
@@ -843,14 +859,18 @@ export async function releaseExpiredPaypalHolds(now = Date.now()): Promise<strin
     if (ledgerAgeMs(ledger) < PAYPAL_HOLD_TTL_MS) continue;
     const toRestore = restoreLinesFromHold(ledger);
     if (!toRestore.length && !ledger.stockComplete) continue;
-    const notes = toRestore.length ? await applyStockIncrement(toRestore) : [];
-    await writeLedger({
-      ...ledger,
-      releasedAt: new Date(now).toISOString(),
-      status: "done",
-      error: `released unpaid paypal hold; ${notes.join("; ")}`,
-      at: new Date(now).toISOString(),
-    });
+    const at = new Date(now).toISOString();
+    const released: LedgerRecord = {
+      ...ledger, releasedAt: at, at, status: "done", error: "released unpaid paypal hold",
+    };
+    if (holdStoreActive(id)) {
+      if (!await closePaypalHold(ledger, released, toRestore)) continue;
+    } else {
+      // GitHub has no multi-file transaction. Claim by SHA before touching products.
+      await closeGithubHold(ledger, { ...released, status: "pending", error: "verify stock restoration" });
+      await applyStockIncrement(toRestore);
+      await writeLedger(released);
+    }
     out.push(id);
   }
   return out;

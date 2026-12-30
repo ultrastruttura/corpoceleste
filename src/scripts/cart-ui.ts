@@ -91,7 +91,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function lineEl(item: CartItem) {
+function lineEl(item: CartItem, items: CartItem[]) {
   const row = el("div", "cart-line");
   row.dataset.id = item.id;
   row.dataset.size = item.size;
@@ -122,7 +122,10 @@ function lineEl(item: CartItem) {
     const sizeRow = el("div", "cart-size-row");
 
     for (const s of sizesFor(item.id)) {
-      const inStock = product ? catalogSizeInStock(product, s) : false;
+      const existing = s === item.size ? 0
+        : items.find(other => other.id === item.id && other.size === s)?.qty ?? 0;
+      const inStock = product ? catalogSizeInStock(product, s)
+        && item.qty + existing <= catalogMaxQty(product, s) : false;
       const stock = product ? catalogStock(product, s) : 0;
       const label = el("label", inStock ? undefined : "is-oos");
       const input = el("input") as HTMLInputElement;
@@ -189,7 +192,7 @@ function renderRoot(root: Element) {
     root.append(el("p", "empty", copy().cart.empty));
     return;
   }
-  for (const item of items) root.append(lineEl(item));
+  for (const item of items) root.append(lineEl(item, items));
 }
 
 export function renderCart() {

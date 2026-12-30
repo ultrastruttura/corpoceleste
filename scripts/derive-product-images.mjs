@@ -75,5 +75,9 @@ const files = readdirSync(uploadsDir).filter((f) => {
   return statSync(join(uploadsDir, f)).isFile();
 });
 
-await Promise.all(files.map(deriveOne));
+// Each photo can start two full-resolution Sharp jobs.
+const batchSize = 2;
+for (let i = 0; i < files.length; i += batchSize) {
+  await Promise.all(files.slice(i, i + batchSize).map(deriveOne));
+}
 console.log(`OK: derived ${files.length} upload(s) → public/derived/{card,lg}/`);

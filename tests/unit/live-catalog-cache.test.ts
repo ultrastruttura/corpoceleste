@@ -7,6 +7,15 @@ describe("live catalog GitHub cache", () => {
     delete process.env.GITHUB_TOKEN;
   });
 
+  it.each([503, 200])("rejects an error document (%i) before syncing stock", async (status) => {
+    process.env.GITHUB_TOKEN = "test-token";
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => [{ name: "tee.md", download_url: "test" }] })
+      .mockResolvedValueOnce({ ok: status === 200, status, text: async () => "Unavailable" }));
+    const { listLiveCatalogProducts } = await import("../../server/live-catalog");
+    await expect(listLiveCatalogProducts()).rejects.toThrow(/product/i);
+  });
+
   it("reads GitHub once within 30 seconds and still returns stock", async () => {
     process.env.GITHUB_TOKEN = "test-token";
     const markdown = "---\ntitle: Tee\nprice: 45\nstatus: available\nstock:\n  M: 2\n---\n";

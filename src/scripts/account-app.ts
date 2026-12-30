@@ -1,3 +1,4 @@
+import { saleTime, unpaidSales } from "../lib/artist-sales";
 import {
   apiFetch,
   apiRoot,
@@ -193,15 +194,8 @@ function enrichDealLocal(
   const dealSettlements = settlements
     .filter((s) => s.deal_id === deal.id)
     .slice()
-    .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
-  let cutoff = "";
-  for (const s of dealSettlements) {
-    const t = String(s.paid_at || s.period || "");
-    if (t > cutoff) cutoff = t;
-  }
-  const unsettledSales = cutoff
-    ? sales.filter((s) => s.sold_at > cutoff)
-    : sales;
+    .sort((a, b) => saleTime(b.paid_at) - saleTime(a.paid_at));
+  const unsettledSales = unpaidSales(sales, dealSettlements);
   const unsettled = shareFromSales(deal, unsettledSales);
   const dealPaidTotal = euroLocal(
     dealSettlements.reduce((sum, s) => sum + s.amount, 0),
@@ -1546,20 +1540,26 @@ if (!root || !app) {
             }
           });
 
-          if (order.source === "bank" && !order.paid_at) {
-            const paidBtn = el("button", "account-linkish", "Pagato") as HTMLButtonElement;
+          if (order.source === "bank") {
+            const retry = Boolean(order.paid_at);
+            const paidBtn = el("button", "account-linkish", retry ? "Sincronizza vendite" : "Pagato");
             paidBtn.type = "button";
-            paidBtn.title = "Segna bonifico ricevuto (scala il magazzino)";
+            paidBtn.title = retry ? "Recupera le vendite artista mancanti" : "Segna bonifico ricevuto";
             paidBtn.addEventListener("click", async () => {
-              if (!confirm(`Confermi l’accredito per ${order.number || order.id}?`)) return;
+              if (!retry && !confirm(`Confermi l’accredito per ${order.number || order.id}?`)) return;
+              paidBtn.disabled = true;
               try {
                 await apiFetch(base, "orders", {
                   method: "PATCH",
-                  body: JSON.stringify({ id: order.id, paid: true }),
+                  body: JSON.stringify({ id: order.id, ...(retry ? { syncSales: true } : { paid: true }) }),
                 });
                 await paint({ force: true });
+                if (retry) setMsg(msg, "Vendite sincronizzate");
               } catch (err) {
+                if (!retry) await paint({ force: true });
                 setMsg(msg, err instanceof Error ? err.message : "Errore pagamento");
+              } finally {
+                paidBtn.disabled = false;
               }
             });
             actions.append(paidBtn);
