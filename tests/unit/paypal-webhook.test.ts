@@ -213,6 +213,9 @@ describe("paypal-webhook handler", () => {
     expect(mocks.notifyOrder).toHaveBeenCalledTimes(1);
     expect(mocks.applyStockDecrementCheckpointed).toHaveBeenCalledTimes(1);
     expect(mocks.save).toHaveBeenCalledTimes(2);
+    expect(mocks.sales.mock.calls[0][0].lines).toEqual([
+      { id: "tee", size: "M", qty: 1, unit_price: 45 },
+    ]);
   });
 
   it("rejects invalid webhook signature", async () => {

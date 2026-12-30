@@ -619,7 +619,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         artistSales = await recordSalesFromOrder({
           captureId,
           source: "paypal",
-          lines,
+          lines: orderLines.map(({ id, size, qty, unitPrice }) => ({
+            id, size, qty, unit_price: unitPrice,
+          })),
         });
         const { upsertShopOrder } = await import("../server/portal/orders.js");
         const ship = order?.purchase_units?.[0]?.shipping;
