@@ -1,3 +1,4 @@
+import { saleTime, unpaidSales } from "../lib/artist-sales";
 import {
   apiFetch,
   apiRoot,
@@ -193,15 +194,8 @@ function enrichDealLocal(
   const dealSettlements = settlements
     .filter((s) => s.deal_id === deal.id)
     .slice()
-    .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
-  let cutoff = "";
-  for (const s of dealSettlements) {
-    const t = String(s.paid_at || s.period || "");
-    if (t > cutoff) cutoff = t;
-  }
-  const unsettledSales = cutoff
-    ? sales.filter((s) => s.sold_at > cutoff)
-    : sales;
+    .sort((a, b) => saleTime(b.paid_at) - saleTime(a.paid_at));
+  const unsettledSales = unpaidSales(sales, dealSettlements);
   const unsettled = shareFromSales(deal, unsettledSales);
   const dealPaidTotal = euroLocal(
     dealSettlements.reduce((sum, s) => sum + s.amount, 0),

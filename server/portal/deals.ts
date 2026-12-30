@@ -1,4 +1,5 @@
 import { ensureSchema, euro, getDb, newId } from "./db.js";
+import { saleTime, unpaidSales } from "../../src/lib/artist-sales.js";
 import { computeShare, type DealCost } from "./math.js";
 
 export type Deal = {
@@ -330,21 +331,6 @@ export function plannedArtistDue(deal: Deal) {
   }).artistDue;
 }
 
-// Legacy SQLite timestamps have no zone and are UTC.
-export function saleTime(value: string) {
-  return Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?$/.test(value)
-    ? value.replace(" ", "T") + "Z" : value);
-}
-
-function lastDealPaidAt(settlements: Settlement[]) {
-  let max = 0;
-  for (const s of settlements) {
-    const t = saleTime(s.paid_at || s.period);
-    if (t > max) max = t;
-  }
-  return max || null;
-}
-
 /** `period` = giorno saldo (YYYY-MM-DD) for legacy monthly; deal pays use ISO timestamps. */
 export async function upsertSettlement(input: {
   user_id: string;
@@ -416,29 +402,18 @@ export async function payArtistForDeal(dealId: string) {
     listSales(deal.id),
     listSettlements(deal.user_id),
   ]);
-  const dealSettlements = settlements.filter((s) => s.deal_id === deal.id);
-  const cutoff = lastDealPaidAt(dealSettlements);
-  const unsettledSales = cutoff
-    ? sales.filter((s) => saleTime(s.sold_at) > cutoff)
-    : sales;
-  const unsettled = computeShare({
-    sales: unsettledSales.map((s) => ({ qty: s.qty, unit_price: s.unit_price })),
-    costs: deal.costs,
-    planned_qty: deal.planned_qty,
-    artist_share_pct: deal.artist_share_pct,
-    vat_rate_pct: deal.vat_rate_pct,
-  });
-  if (unsettled.artistDue <= 0) {
+  const amount = summaryFromSales(deal, sales, { settlements }).artistDueUnsettled;
+  if (amount <= 0) {
     return { id: null as string | null, amount: 0, deal };
   }
   const id = await upsertSettlement({
     user_id: deal.user_id,
     deal_id: deal.id,
     period: new Date().toISOString(),
-    amount: unsettled.artistDue,
+    amount,
     note: `paga artista · ${deal.product_title || deal.product_id}`,
   });
-  return { id, amount: unsettled.artistDue, deal };
+  return { id, amount, deal };
 }
 
 export async function deleteSettlement(id: string) {
@@ -464,10 +439,7 @@ function summaryFromSales(
     .filter((s) => s.deal_id === deal.id)
     .slice()
     .sort((a, b) => saleTime(b.paid_at) - saleTime(a.paid_at));
-  const cutoff = lastDealPaidAt(dealSettlements);
-  const unsettledSales = cutoff
-    ? sales.filter((s) => saleTime(s.sold_at) > cutoff)
-    : sales;
+  const unsettledSales = unpaidSales(sales, dealSettlements);
   const unsettled = computeShare({
     sales: unsettledSales.map((s) => ({ qty: s.qty, unit_price: s.unit_price })),
     costs: deal.costs,

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { saleTime } from "../../server/portal/deals";
+import { saleTime } from "../../src/lib/artist-sales";
 
 it("orders SQLite sales and ISO settlements on the same UTC day", () => {
   const cutoff = saleTime("2026-12-30T10:00:00.500Z");
