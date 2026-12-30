@@ -1540,20 +1540,26 @@ if (!root || !app) {
             }
           });
 
-          if (order.source === "bank" && !order.paid_at) {
-            const paidBtn = el("button", "account-linkish", "Pagato") as HTMLButtonElement;
+          if (order.source === "bank") {
+            const retry = Boolean(order.paid_at);
+            const paidBtn = el("button", "account-linkish", retry ? "Sincronizza vendite" : "Pagato");
             paidBtn.type = "button";
-            paidBtn.title = "Segna bonifico ricevuto (scala il magazzino)";
+            paidBtn.title = retry ? "Recupera le vendite artista mancanti" : "Segna bonifico ricevuto";
             paidBtn.addEventListener("click", async () => {
-              if (!confirm(`Confermi l’accredito per ${order.number || order.id}?`)) return;
+              if (!retry && !confirm(`Confermi l’accredito per ${order.number || order.id}?`)) return;
+              paidBtn.disabled = true;
               try {
                 await apiFetch(base, "orders", {
                   method: "PATCH",
-                  body: JSON.stringify({ id: order.id, paid: true }),
+                  body: JSON.stringify({ id: order.id, ...(retry ? { syncSales: true } : { paid: true }) }),
                 });
                 await paint({ force: true });
+                if (retry) setMsg(msg, "Vendite sincronizzate");
               } catch (err) {
+                if (!retry) await paint({ force: true });
                 setMsg(msg, err instanceof Error ? err.message : "Errore pagamento");
+              } finally {
+                paidBtn.disabled = false;
               }
             });
             actions.append(paidBtn);

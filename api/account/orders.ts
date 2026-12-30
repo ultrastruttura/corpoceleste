@@ -167,6 +167,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         id?: string;
         status?: ShopOrderStatus;
         paid?: boolean;
+        syncSales?: boolean;
         shippingSurchargeEur?: unknown;
       }>(req);
       if (wantsSettings(req)) {
@@ -181,11 +182,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (!body.id) return json(res, 400, { error: "id required" });
 
-      if (body.paid === true) {
-        const order = await markShopOrderPaid(body.id);
+      if (body.paid === true || body.syncSales === true) {
+        const order = body.syncSales ? await getShopOrder(body.id) : await markShopOrderPaid(body.id);
         if (!order) return json(res, 404, { error: "Order not found" });
-        // Soft-hold: scale GitHub stock only when bonifico is confirmed.
-        if (order.source === "bank") {
+        if (body.syncSales && (order.source !== "bank" || !order.paid_at)) {
+          return json(res, 409, { error: "Serve un bonifico già pagato" });
+        }
+        if (order.source === "bank" && !body.syncSales) {
           const stock = await applyBankStockOnPaid(order);
           if (!stock.ok) {
             console.error("orders: bank stock on paid failed", order.external_id, stock.note);
@@ -194,6 +197,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               order,
             });
           }
+        }
+        if (order.source === "bank") {
           try {
             const { recordSalesFromOrder } = await import("../../server/portal/deals.js");
             await recordSalesFromOrder({
@@ -210,6 +215,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             });
           } catch (err) {
             console.warn("orders: recordSalesFromOrder on paid", err);
+            return json(res, 503, {
+              error: "Bonifico registrato. Vendite artista incomplete. Usa Sincronizza vendite.",
+            });
           }
         }
         return json(res, 200, { order });
