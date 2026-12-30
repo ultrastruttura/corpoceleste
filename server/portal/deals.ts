@@ -240,7 +240,7 @@ export async function recordSale(input: {
   try {
     await db.execute({
       sql: `INSERT INTO sales (id, deal_id, qty, unit_price, size, source, external_id, sold_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
       args: [
         id,
         input.deal_id,
@@ -330,10 +330,16 @@ export function plannedArtistDue(deal: Deal) {
   }).artistDue;
 }
 
+// Legacy SQLite timestamps have no zone and are UTC.
+export function saleTime(value: string) {
+  return Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?$/.test(value)
+    ? value.replace(" ", "T") + "Z" : value);
+}
+
 function lastDealPaidAt(settlements: Settlement[]) {
-  let max = "";
+  let max = 0;
   for (const s of settlements) {
-    const t = String(s.paid_at || s.period || "");
+    const t = saleTime(s.paid_at || s.period);
     if (t > max) max = t;
   }
   return max || null;
@@ -413,7 +419,7 @@ export async function payArtistForDeal(dealId: string) {
   const dealSettlements = settlements.filter((s) => s.deal_id === deal.id);
   const cutoff = lastDealPaidAt(dealSettlements);
   const unsettledSales = cutoff
-    ? sales.filter((s) => s.sold_at > cutoff)
+    ? sales.filter((s) => saleTime(s.sold_at) > cutoff)
     : sales;
   const unsettled = computeShare({
     sales: unsettledSales.map((s) => ({ qty: s.qty, unit_price: s.unit_price })),
@@ -457,10 +463,10 @@ function summaryFromSales(
   const dealSettlements = (opts?.settlements || [])
     .filter((s) => s.deal_id === deal.id)
     .slice()
-    .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
+    .sort((a, b) => saleTime(b.paid_at) - saleTime(a.paid_at));
   const cutoff = lastDealPaidAt(dealSettlements);
   const unsettledSales = cutoff
-    ? sales.filter((s) => s.sold_at > cutoff)
+    ? sales.filter((s) => saleTime(s.sold_at) > cutoff)
     : sales;
   const unsettled = computeShare({
     sales: unsettledSales.map((s) => ({ qty: s.qty, unit_price: s.unit_price })),
