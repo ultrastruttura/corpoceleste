@@ -1,4 +1,10 @@
-import { defineConfig } from "tinacms";
+import { defineConfig, type Collection } from "tinacms";
+import { enablePhotoOrientation } from "./photo-orientation";
+
+// Tina reads ui.defaultItem at runtime but omits it from UICollection in 3.15.
+function collectionUI(ui: Collection["ui"] & Pick<Collection, "defaultItem">) {
+  return ui;
+}
 
 const branch =
   process.env.GITHUB_BRANCH ||
@@ -47,6 +53,10 @@ const localizedText = (
 });
 
 export default defineConfig({
+  cmsCallback(cms) {
+    enablePhotoOrientation(cms.media);
+    return cms;
+  },
   branch,
   // Client ID must use NEXT_PUBLIC_ / TINA_PUBLIC_ so tinacms build embeds it in /admin
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID || process.env.TINA_CLIENT_ID || null,
@@ -69,7 +79,7 @@ export default defineConfig({
         label: "Maglie",
         path: "content/products",
         format: "md",
-        ui: {
+        ui: collectionUI({
           filename: {
             readonly: false,
             slugify: (values) =>
@@ -98,7 +108,7 @@ export default defineConfig({
             description: { it: "", en: "", de: "" },
             seoDescription: { it: "", en: "", de: "" },
           }),
-        },
+        }),
         fields: [
           // Only title stays required: Tina blocks object sections while sibling
           // required fields on the parent form are empty.
@@ -362,7 +372,7 @@ export default defineConfig({
         label: "Prossimi workshop",
         path: "content/workshops/upcoming",
         format: "md",
-        ui: {
+        ui: collectionUI({
           filename: {
             slugify: (values) =>
               [values?.when, values?.organizer, values?.where]
@@ -382,7 +392,7 @@ export default defineConfig({
             signupUrl: "https://",
             note: "",
           }),
-        },
+        }),
         fields: [
           {
             type: "string",
@@ -414,7 +424,7 @@ export default defineConfig({
         label: "Workshop passati",
         path: "content/workshops/past",
         format: "md",
-        ui: {
+        ui: collectionUI({
           filename: {
             slugify: (values) =>
               `${values?.year || "anno"}-${values?.title || "workshop"}`
@@ -430,7 +440,7 @@ export default defineConfig({
             year: new Date().getFullYear(),
             title: "",
           }),
-        },
+        }),
         fields: [
           {
             type: "string",
