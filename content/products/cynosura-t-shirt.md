@@ -15,9 +15,9 @@ sizes:
   - L
   - XL
   - XXL
-stockS: 5
+stockS: 4
 stockM: 7
-stockL: 7
+stockL: 6
 stockXL: 4
 stockXXL: 1
 images:
