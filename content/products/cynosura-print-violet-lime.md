@@ -18,7 +18,7 @@ stockM: 0
 stockL: 0
 stockXL: 0
 stockXXL: 0
-stockQty: 8
+stockQty: 7
 images:
   - /uploads/DSF5184-EDIT.jpg
   - /uploads/DSF5189-EDIT.jpg
