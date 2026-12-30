@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  portalConfigured: vi.fn(() => false),
+  sales: vi.fn(),
+  save: vi.fn(),
   verifyPayPalWebhook: vi.fn(),
   fetchPayPalOrder: vi.fn(),
   linesFromOrder: vi.fn(),
@@ -85,10 +88,13 @@ vi.mock("../../server/mail.js", () => ({
 }));
 
 vi.mock("../../server/portal/db.js", () => ({
-  portalConfigured: () => false,
+  portalConfigured: mocks.portalConfigured,
 }));
 
 import handler from "../../api/paypal-webhook";
+
+vi.mock("../../server/portal/deals.js", () => ({ recordSalesFromOrder: mocks.sales }));
+vi.mock("../../server/portal/orders.js", () => ({ upsertShopOrder: mocks.save }));
 
 function mockRes() {
   const res = {
@@ -189,6 +195,24 @@ describe("paypal-webhook handler", () => {
     }));
     mocks.writeLedger.mockResolvedValue(undefined);
     mocks.notifyOrder.mockResolvedValue(true);
+  });
+
+  it("resumes portal failures without a second email or stock decrement", async () => {
+    mocks.portalConfigured.mockReturnValueOnce(true).mockReturnValueOnce(true);
+    mocks.sales.mockResolvedValue([]);
+    mocks.save.mockRejectedValueOnce(new Error("offline"));
+    const first = mockRes();
+    await handler(req(captureEvent) as never, first as never);
+    expect(first.statusCode).toBe(500);
+    const ledger = mocks.writeLedger.mock.calls.at(-1)?.[0];
+    expect(ledger).toMatchObject({ status: "pending", emailed: true, stockComplete: true });
+    mocks.claimOrResumeLedger.mockResolvedValue({ action: "process", ledger });
+    const retry = mockRes();
+    await handler(req(captureEvent) as never, retry as never);
+    expect(retry.statusCode).toBe(200);
+    expect(mocks.notifyOrder).toHaveBeenCalledTimes(1);
+    expect(mocks.applyStockDecrementCheckpointed).toHaveBeenCalledTimes(1);
+    expect(mocks.save).toHaveBeenCalledTimes(2);
   });
 
   it("rejects invalid webhook signature", async () => {

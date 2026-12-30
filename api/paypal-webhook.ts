@@ -607,6 +607,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    if (!working.emailed) {
+      working = { ...working, emailed: true, at: new Date().toISOString() };
+      await writeLedger(working);
+    }
     let artistSales: string[] = [];
     try {
       const { portalConfigured } = await import("../server/portal/db.js");
@@ -645,6 +649,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     } catch (err) {
       console.error("artist sales / shop order ledger failed", err);
+      await writeLedger({ ...working, status: "pending", error: "portal sync failed" });
+      return res.status(500).json({ error: "Portal sync failed" });
     }
 
     const done: LedgerRecord = {
