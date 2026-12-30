@@ -21,10 +21,10 @@ stockXXL: 0
 stockQty: 4
 images:
   - /uploads/DSF5186-EDIT.jpg
-  - /uploads/DSF5187-EDIT.jpg
 description:
   it: |-
     50x70cm
+    Edizione di 5
     Stampata a mano su carta cotone Fabriano con nero lucido e inchiostro dicroico: in questa variante l'inchiostro assume una sfumatura blu ultramarino visto da alcune angolazioni, e fucsia/violetto visto da altre.
 
     Cinosura era una ninfa cretese che, come tutti coloro che hanno avuto a che fare con Zeus, ha passato la sua buona dose di casini. Per ringraziarla alla fine Zeus l'ha trasformata in una stella, ok va bene, ma non sono convintissimo che lei ne abbia guadagnato, comunque.
@@ -36,6 +36,7 @@ description:
     Le foto hanno scopo puramente illustrativo. Il prodotto reale può presentare lievi differenze cromatiche e di texture rispetto a quanto visualizzato online. Acquistando, il cliente dichiara di essere a conoscenza della natura artigianale e limitata del capo e accetta le variazioni descritte come parte integrante del valore del prodotto. Tali differenze non costituiscono motivo di reso, recesso o reclamo.
   en: |-
     50x70cm
+    Edition of 5
     Hand-printed on Fabriano cotton paper with gloss black and dichroic ink: in this variant, the ink takes on an ultramarine blue hue when viewed from some angles, and a fuchsia/violet one from others.
 
     Cynosura was a Cretan nymph who, like everyone who ever had dealings with Zeus, went through her fair share of trouble. To thank her, Zeus eventually turned her into a star, okay, fine, but I'm not totally convinced she came out ahead, anyway.
@@ -47,6 +48,7 @@ description:
     Photos are for illustrative purposes only. The actual product may show slight differences in color and texture compared to what is displayed online. By purchasing, the customer acknowledges the handcrafted and limited nature of the garment and accepts the described variations as an integral part of the product’s value. Such differences do not constitute grounds for return, withdrawal, or complaint.
   de: |-
     50x70cm
+    Auflage: 5
     Von Hand auf Fabriano-Baumwollpapier gedruckt, mit glänzendem Schwarz und dichroitischer Farbe: In dieser Variante schimmert die Farbe aus manchen Blickwinkeln ultramarinblau und aus anderen fuchsia bis violett.
 
     Cynosura war eine kretische Nymphe, die, wie alle, die mit Zeus zu tun hatten, ihren Anteil an Ärger abbekommen hat. Zum Dank hat Zeus sie am Ende in einen Stern verwandelt, okay, schön und gut, aber ich bin nicht so ganz überzeugt, dass sie dabei gewonnen hat.
