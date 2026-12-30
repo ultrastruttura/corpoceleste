@@ -2,7 +2,7 @@
 
 import matter from "gray-matter";
 import { parseProductFrontmatter } from "../src/lib/product-frontmatter.js";
-import { getRuntimeStockMap } from "./stock/runtime-stock.js";
+import { catalogStockLevels } from "./stock/runtime-stock.js";
 
 export type LiveCatalogProduct = {
   id: string;
@@ -80,14 +80,6 @@ export async function listLiveCatalogProducts(): Promise<LiveCatalogProduct[]> {
     throw new Error("GITHUB_TOKEN missing");
   }
   const cached = await loadGithubCatalog();
-  return Promise.all(
-    cached.map(async (product) => {
-      const overlay = await getRuntimeStockMap(product.id, product.tinaStock);
-      const stock = { ...product.tinaStock };
-      for (const [size, qty] of Object.entries(overlay)) {
-        stock[size] = qty;
-      }
-      return { ...product, stock };
-    }),
-  );
+  const levels = await catalogStockLevels(cached);
+  return cached.map((product, i) => ({ ...product, stock: levels[i] }));
 }

@@ -99,6 +99,27 @@ export async function getRuntimeStockQty(productId: string, size: string): Promi
   return row ? row.qty : null;
 }
 
+/** One read for the storefront. Only new or edited Tina sizes need synchronization. */
+export async function catalogStockLevels(products: { id: string; tinaStock: Record<string, number> }[]) {
+  if (!runtimeStockActive() || !products.length) return products.map(p => p.tinaStock);
+  await ensureSchema();
+  const result = await getDb().execute({
+    sql: "SELECT product_id, size, qty, tina_base FROM stock_levels WHERE product_id IN (SELECT value FROM json_each(?))",
+    args: [JSON.stringify(products.map(p => p.id))],
+  });
+  const rows = new Map(result.rows.map(row => [JSON.stringify([row.product_id, row.size]), row]));
+  return Promise.all(products.map(async ({ id, tinaStock }) => {
+    const stock = { ...tinaStock };
+    for (const [size, seed] of Object.entries(tinaStock)) {
+      const row = rows.get(JSON.stringify([id, size]));
+      stock[size] = row && row.tina_base === seed
+        ? Math.max(0, Number(row.qty))
+        : await syncRuntimeStockFromTina(id, size, seed);
+    }
+    return stock;
+  }));
+}
+
 /** Overlay live qty; pass Tina map to auto-align before read. */
 export async function getRuntimeStockMap(
   productId: string,
