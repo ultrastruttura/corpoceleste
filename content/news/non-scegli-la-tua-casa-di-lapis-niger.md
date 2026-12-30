@@ -49,6 +49,8 @@ body_it: |-
   Pur essendo luminoso e raggiante è più inconoscibile del suo opposto oscuro, Plutone.
   Quando si accende un dualismo è un errore sperare che vengano mantenute posizioni fisse.
   La morte nel Sole chiude il cerchio."
+
+  [Apri la scheda della longsleeve](/prodotto/non-scegli-la-tua-casa/)
 body_en: |-
   Long-sleeve, 100% cotton, 205 gsm, black, 50 pieces
 
@@ -91,6 +93,8 @@ body_en: |-
   Although luminous and radiant, it is more unknowable than its dark opposite, Pluto.
   When a dualism ignites, it is a mistake to hope that fixed positions will be maintained.
   Death in the Sun closes the circle."
+
+  [Open the longsleeve page](/en/prodotto/non-scegli-la-tua-casa/)
 body_de: |-
   Longsleeve aus 100 % Baumwolle, 205 g/m², Farbe Schwarz, 50 Stück
 
@@ -133,5 +137,7 @@ body_de: |-
   Obwohl leuchtend und strahlend, ist sie unergründlicher als ihr dunkles Gegenstück, Pluto.
   Wenn sich ein Dualismus entzündet, ist es ein Irrtum zu hoffen, dass feste Positionen erhalten bleiben.
   Der Tod in der Sonne schließt den Kreis."
+
+  [Zur Seite des Longsleeves](/de/prodotto/non-scegli-la-tua-casa/)
 ---
 
