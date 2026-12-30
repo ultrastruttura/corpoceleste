@@ -41,8 +41,9 @@ function mapCost(r: Record<string, unknown>) {
   };
 }
 
-async function costsFor(dealId: string) {
-  const db = getDb();
+type Database = Pick<ReturnType<typeof getDb>, "execute">;
+
+async function costsFor(dealId: string, db: Database = getDb()) {
   const res = await db.execute({
     sql: "SELECT id, label, amount, per_unit FROM deal_costs WHERE deal_id = ? ORDER BY label",
     args: [dealId],
@@ -81,11 +82,10 @@ function mapSale(r: Record<string, unknown>) {
   };
 }
 
-async function salesByDealIds(dealIds: string[]) {
+async function salesByDealIds(dealIds: string[], db: Database = getDb()) {
   const byDeal = new Map<string, ReturnType<typeof mapSale>[]>();
   for (const id of dealIds) byDeal.set(id, []);
   if (!dealIds.length) return byDeal;
-  const db = getDb();
   const placeholders = dealIds.map(() => "?").join(",");
   const res = await db.execute({
     sql: `SELECT * FROM sales WHERE deal_id IN (${placeholders}) ORDER BY sold_at DESC`,
@@ -116,13 +116,12 @@ export async function listDeals(userId?: string) {
   });
 }
 
-export async function getDeal(id: string) {
+export async function getDeal(id: string, db: Database = getDb()) {
   await ensureSchema();
-  const db = getDb();
   const res = await db.execute({ sql: "SELECT * FROM deals WHERE id = ?", args: [id] });
   const row = res.rows[0];
   if (!row) return null;
-  return mapDeal(row as Record<string, unknown>, await costsFor(id));
+  return mapDeal(row as Record<string, unknown>, await costsFor(id, db));
 }
 
 export async function getDealByProduct(productId: string) {
@@ -310,9 +309,8 @@ function mapSettlement(r: Record<string, unknown>): Settlement {
   };
 }
 
-export async function listSettlements(userId: string) {
+export async function listSettlements(userId: string, db: Database = getDb()) {
   await ensureSchema();
-  const db = getDb();
   const res = await db.execute({
     sql: "SELECT * FROM settlements WHERE user_id = ? ORDER BY paid_at DESC, period DESC",
     args: [userId],
@@ -338,12 +336,11 @@ export async function upsertSettlement(input: {
   amount: number;
   note?: string;
   deal_id?: string;
-}) {
+}, db: Database = getDb()) {
   await ensureSchema();
-  const db = getDb();
   const amount = euro(input.amount);
   if (input.deal_id) {
-    const now = new Date().toISOString();
+    const now = String((await db.execute("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now') AS stamp")).rows[0].stamp);
     const id = newId("set");
     await db.execute({
       sql: `INSERT INTO settlements (id, user_id, deal_id, period, amount, note, paid_at)
@@ -396,24 +393,24 @@ export async function upsertSettlement(input: {
 
 /** Settle current unsettled artist share for a deal ("Paga artista"). */
 export async function payArtistForDeal(dealId: string) {
-  const deal = await getDeal(dealId);
-  if (!deal) return null;
-  const [sales, settlements] = await Promise.all([
-    listSales(deal.id),
-    listSettlements(deal.user_id),
-  ]);
-  const amount = summaryFromSales(deal, sales, { settlements }).artistDueUnsettled;
-  if (amount <= 0) {
-    return { id: null as string | null, amount: 0, deal };
+  await ensureSchema();
+  const tx = await getDb().transaction("write");
+  try {
+    const deal = await getDeal(dealId, tx);
+    if (!deal) return null;
+    const sales = (await salesByDealIds([deal.id], tx)).get(deal.id) || [];
+    const settlements = await listSettlements(deal.user_id, tx);
+    const amount = summaryFromSales(deal, sales, { settlements }).artistDueUnsettled;
+    if (amount <= 0) return { id: null, amount: 0, deal };
+    const id = await upsertSettlement({
+      user_id: deal.user_id, deal_id: deal.id, period: "", amount,
+      note: `paga artista · ${deal.product_title || deal.product_id}`,
+    }, tx);
+    await tx.commit();
+    return { id, amount, deal };
+  } finally {
+    if (!tx.closed) await tx.rollback();
   }
-  const id = await upsertSettlement({
-    user_id: deal.user_id,
-    deal_id: deal.id,
-    period: new Date().toISOString(),
-    amount,
-    note: `paga artista · ${deal.product_title || deal.product_id}`,
-  });
-  return { id, amount, deal };
 }
 
 export async function deleteSettlement(id: string) {
