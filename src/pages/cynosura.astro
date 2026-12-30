@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import ProductGrid from "../components/ProductGrid.astro";
+import { productsByArtist } from "../data/products";
+import { currentLocale, pageUrl } from "../i18n";
+
+const locale = currentLocale(Astro.currentLocale);
+const works = productsByArtist("andrea-baldelli").filter(p => p.slug.startsWith("cynosura-"));
+const copy = {
+  it: {
+    intro: "Cynosura di Andrea Baldelli su carta e cotone. Le stampe su carta Fabriano cambiano colore con la luce. Sulla t-shirt la sfumatura nasce direttamente sul telaio.",
+    archive: "La maglia a maniche lunghe non è più in catalogo. Qui trovi le edizioni attuali.",
+  },
+  en: {
+    intro: "Cynosura by Andrea Baldelli on paper and cotton. The Fabriano paper prints shift colour in the light. On the T-shirt, the gradient is mixed directly on the screen.",
+    archive: "The long-sleeved shirt is no longer in the catalogue. Explore the current editions below.",
+  },
+  de: {
+    intro: "Cynosura von Andrea Baldelli auf Papier und Baumwolle. Die Drucke auf Fabriano-Papier wechseln je nach Lichteinfall die Farbe. Beim T-Shirt entsteht der Farbverlauf direkt auf dem Sieb.",
+    archive: "Das Langarmshirt ist nicht mehr im Sortiment. Hier findest du die aktuellen Editionen.",
+  },
+}[locale];
+---
+
+<Base title="Cynosura — Andrea Baldelli — Corpoceleste" description={copy.intro} image={works[0]?.print}>
+  <div class="wrap page-main artist-page">
+    <header class="artist-page__header">
+      <p class="artist-page__crumb"><a href={pageUrl(locale, "artisti/andrea-baldelli/")}>Andrea Baldelli</a></p>
+      <h1>Cynosura</h1>
+      <div class="artist-page__bio">
+        <p>{copy.intro}</p>
+        <p>{copy.archive}</p>
+      </div>
+    </header>
+    <ProductGrid products={works} eager={1} />
+  </div>
+</Base>
