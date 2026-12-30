@@ -27,6 +27,11 @@ const cover = works[0]?.print;
         <a href={pageUrl(locale, "artisti/")}>{copy.artists.title}</a>
       </p>
       <h1>{artist.name}</h1>
+      {artist.id === "andrea-baldelli" && works.some(p => p.slug.startsWith("cynosura-")) && (
+        <a class="artist-page__crumb" href={pageUrl(locale, "cynosura/")}>
+          {{ it: "La serie Cynosura", en: "The Cynosura series", de: "Die Serie Cynosura" }[locale]}
+        </a>
+      )}
       {
         bio && (
           <div class="artist-page__bio">

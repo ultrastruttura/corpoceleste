@@ -6,10 +6,24 @@ const locale = currentLocale(Astro.currentLocale);
 const copy = t(locale);
 ---
 
-<Base title={`${copy.notFound.title} — Corpoceleste`}>
+<Base title={`${copy.notFound.title} — Corpoceleste`} noIndex>
   <div class="wrap page-main page-main--404">
     <h1>404</h1>
     <p>{copy.notFound.body}</p>
-    <a class="btn" href={pageUrl(locale)}>{copy.nav.shop}</a>
+    <div class="recovery-links">
+      <a class="btn" href={pageUrl(locale)}>{copy.nav.shop}</a>
+      <a href={pageUrl(locale, "artisti/")}>{copy.nav.artists}</a>
+      <a href={pageUrl(locale, "news/")}>{copy.nav.news}</a>
+      <a href={pageUrl(locale, "contatti/")}>{copy.nav.contact}</a>
+    </div>
   </div>
 </Base>
+
+<style>
+  .recovery-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>
