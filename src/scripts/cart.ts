@@ -21,6 +21,7 @@ export type CartItem = {
 };
 
 export type OrderSnapshot = {
+  checkoutId: string;
   items: CartItem[];
   shipping: number;
   total: number;
@@ -170,10 +171,10 @@ export function clearCart() {
   write([]);
 }
 
-export function saveOrderSnapshot(shipping: number) {
+export function saveOrderSnapshot(shipping: number, checkoutId = "") {
   const items = sanitizeCart();
   const merce = items.reduce((n, i) => n + i.price * i.qty, 0);
-  const snap: OrderSnapshot = { items, shipping, total: merce + shipping };
+  const snap: OrderSnapshot = { checkoutId, items, shipping, total: merce + shipping };
   try {
     sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snap));
   } catch {
@@ -181,11 +182,15 @@ export function saveOrderSnapshot(shipping: number) {
   }
 }
 
-export function readOrderSnapshot(): OrderSnapshot | null {
+export function consumeOrderSnapshot(checkoutId: string): OrderSnapshot | null {
   try {
     const raw = sessionStorage.getItem(LAST_ORDER_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as OrderSnapshot;
+    const snap = JSON.parse(raw) as OrderSnapshot;
+    if (snap.checkoutId !== checkoutId) return null;
+    sessionStorage.removeItem(LAST_ORDER_KEY);
+    if (checkoutId && JSON.stringify(read()) === JSON.stringify(snap.items)) clearCart();
+    return snap;
   } catch {
     return null;
   }
