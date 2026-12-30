@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { consumeOrderSnapshot, saveOrderSnapshot } from "../../src/scripts/cart";
+import { changeSize, consumeOrderSnapshot, saveOrderSnapshot } from "../../src/scripts/cart";
 
 function setup() {
   const values = new Map<string, string>();
@@ -14,6 +14,18 @@ function setup() {
   return values;
 }
 afterEach(() => vi.unstubAllGlobals());
+
+it("keeps all units when the target size cannot fit a merged line", () => {
+  const values = setup();
+  window.__catalog = { products: [{
+    id: "tee", title: "Tee", sizes: ["S", "M"], stock: { S: 3, M: 2 },
+    price: 40, status: "available", print: "", imageAlt: "", artistName: "",
+  }] };
+  const key = "corpoceleste-cart";
+  values.set(key, JSON.stringify([{ id: "tee", size: "S", qty: 2 }, { id: "tee", size: "M", qty: 1 }]));
+  changeSize("tee", "S", "M");
+  expect(JSON.parse(values.get(key)!)).toMatchObject([{ size: "S", qty: 2 }, { size: "M", qty: 1 }]);
+});
 
 it("consumes a matching bank confirmation once and preserves a new cart", () => {
   const values = setup();

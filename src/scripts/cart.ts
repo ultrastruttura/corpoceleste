@@ -158,11 +158,12 @@ export function changeSize(id: string, from: string, to: string) {
   if (max < 1) return;
   const j = items.findIndex((x) => x.id === id && x.size === to);
   if (j >= 0) {
-    items[j].qty = Math.min(max, items[j].qty + items[i].qty);
+    if (items[j].qty + items[i].qty > max) return;
+    items[j].qty += items[i].qty;
     items.splice(i, 1);
   } else {
+    if (items[i].qty > max) return;
     items[i].size = to;
-    items[i].qty = Math.min(max, items[i].qty);
   }
   write(items);
 }
