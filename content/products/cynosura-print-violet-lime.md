@@ -21,6 +21,8 @@ stockXXL: 0
 stockQty: 7
 images:
   - /uploads/DSF5184-EDIT.jpg
+  - /uploads/IMG_5688.JPG
+  - /uploads/IMG_5689.JPG
 description:
   it: |-
     50x70cm
