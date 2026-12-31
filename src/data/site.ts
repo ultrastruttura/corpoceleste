@@ -3,6 +3,7 @@ export const site = {
   tagline: "Serigrafie d’autore",
   email: "info@corpoceleste.eu",
   instagram: "https://www.instagram.com/cccorpocelesteee/",
+  youtube: "https://www.youtube.com/@cccorpocelesteee",
   corpoc: "https://ccoorrppoocc.wordpress.com/",
   ultrastruttura: "https://ultrastruttura.com/",
   /** Vecchi progetti (pagina Contatti). */

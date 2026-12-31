@@ -482,6 +482,7 @@ function entityFacts(locale: LlmLocale) {
     commerce.sdiCode ? `- SDI: ${commerce.sdiCode}` : "",
     `- Site: ${abs(locale)}`,
     `- Instagram: ${site.instagram}`,
+    `- YouTube: ${site.youtube}`,
     `- Related: ${site.ultrastruttura}`,
     `- Previous editions project: CORPOC — ${site.corpoc}`,
   ]

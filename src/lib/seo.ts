@@ -105,7 +105,7 @@ export function organizationJsonLd(siteUrl: URL | string | undefined) {
       availableLanguage: ["Italian", "English", "German"],
       areaServed: ["IT", "EU"],
     },
-    sameAs: [site.instagram, site.ultrastruttura].filter(Boolean),
+    sameAs: [site.instagram, site.youtube, site.ultrastruttura].filter(Boolean),
     makesOffer: {
       "@type": "Offer",
       itemOffered: {
